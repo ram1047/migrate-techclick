@@ -74,16 +74,61 @@ for (const post of BLOG_POSTS) {
 }
 register('/404.html', buildNotFoundPage(), false);
 
-// 4. Generate sitemap.xml, robots.txt, and llms.txt
+// 4. Generate SEO-ready sitemap.xml (with priority & changefreq + checklist PDFs), robots.txt, IndexNow key, and llms.txt
 const today = new Date().toISOString().slice(0, 10);
+const priorityFor = (r) => {
+  if (r === '/' || r === '/converter/') return { freq: 'weekly', prio: '1.0' };
+  if (r === '/guides/' || r === '/expert-migration/' || r === '/supported-features/') return { freq: 'weekly', prio: '0.9' };
+  if (r.startsWith('/guides/')) return { freq: 'monthly', prio: '0.85' };
+  if (r === '/blog/' || r.startsWith('/blog/')) return { freq: 'monthly', prio: '0.8' };
+  return { freq: 'monthly', prio: '0.6' };
+};
+
+const pdfUrls = GUIDES.map((g) => ({
+  loc: `${SITE.baseUrl}/guides-pdf/${g.slug}-checklist.pdf`,
+  freq: 'monthly',
+  prio: '0.7',
+}));
+
+const allSitemapEntries = [
+  ...builtRoutes.map((r) => ({ loc: `${SITE.baseUrl}${r}`, ...priorityFor(r) })),
+  ...pdfUrls,
+];
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${builtRoutes.map((r) => `  <url><loc>${SITE.baseUrl}${r}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${allSitemapEntries
+  .map(
+    (e) =>
+      `  <url>\n    <loc>${e.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.freq}</changefreq>\n    <priority>${e.prio}</priority>\n  </url>`
+  )
+  .join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap, 'utf8');
 
+const INDEXNOW_KEY = '7c4e9a21f5b84d03a6e19c3f8b2d5047';
+fs.writeFileSync(path.join(DIST, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY, 'utf8');
+
 const robots = `User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: ${SITE.baseUrl}/sitemap.xml
