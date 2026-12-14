@@ -209,5 +209,6 @@ export function buildConverterPage() {
       ]),
     ],
     extraScripts: ['/assets/converter-ui.js'],
+    strictConverterCsp: true,
   });
 }

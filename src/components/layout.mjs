@@ -45,6 +45,7 @@ export function renderPage({
   extraScripts = [],
   ogImage = SITE.ogImage,
   noindex = false,
+  strictConverterCsp = false,
 }) {
   const canonicalUrl = `${SITE.baseUrl}${canonicalPath}`;
   const fullOg = ogImage.startsWith('http') ? ogImage : `${SITE.baseUrl}${ogImage}`;
@@ -55,6 +56,7 @@ export function renderPage({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${strictConverterCsp ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; base-uri 'self'; object-src 'none';">` : ''}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${esc(canonicalUrl)}">
