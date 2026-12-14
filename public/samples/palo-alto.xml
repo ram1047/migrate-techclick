@@ -1,0 +1,80 @@
+<config version="11.1.0">
+  <devices>
+    <entry name="localhost.localdomain">
+      <deviceconfig>
+        <system>
+          <hostname>lab-pa-edge01</hostname>
+          <phash>$5$FakeSaltedHashExample1234567890</phash>
+        </system>
+      </deviceconfig>
+      <network>
+        <interface>
+          <ethernet>
+            <entry name="ethernet1/1"><layer3><ip><entry name="203.0.113.40/29"/></ip></layer3><comment>WAN</comment></entry>
+            <entry name="ethernet1/2"><layer3><ip><entry name="10.70.10.1/24"/></ip></layer3><comment>Trust LAN</comment></entry>
+            <entry name="ethernet1/3"><layer3><ip><entry name="172.16.80.1/24"/></ip></layer3><comment>DMZ</comment></entry>
+          </ethernet>
+        </interface>
+        <virtual-router>
+          <entry name="default">
+            <routing-table><ip><static-route>
+              <entry name="Default_ISP"><destination>0.0.0.0/0</destination><nexthop><ip-address>203.0.113.33</ip-address></nexthop><interface>ethernet1/1</interface></entry>
+            </static-route></ip></routing-table>
+          </entry>
+        </virtual-router>
+        <ike><gateway>
+          <entry name="IKE_BRANCH_01"><peer-address><ip>198.51.100.50</ip></peer-address><pre-shared-key>FakePaloPsk2026!</pre-shared-key><interface>ethernet1/1</interface></entry>
+        </gateway></ike>
+      </network>
+      <vsys>
+        <entry name="vsys1">
+          <zone>
+            <entry name="untrust"><network><layer3><member>ethernet1/1</member></layer3></network></entry>
+            <entry name="trust"><network><layer3><member>ethernet1/2</member></layer3></network></entry>
+            <entry name="dmz"><network><layer3><member>ethernet1/3</member></layer3></network></entry>
+          </zone>
+          <address>
+            <entry name="NET_TRUST_LAN"><ip-netmask>10.70.10.0/24</ip-netmask></entry>
+            <entry name="HOST_DMZ_API"><ip-netmask>172.16.80.10/32</ip-netmask></entry>
+            <entry name="FQDN_UPDATE"><fqdn>updates.example.com</fqdn></entry>
+          </address>
+          <service>
+            <entry name="SVC_TCP_8080"><protocol><tcp><port>8080</port></tcp></protocol></entry>
+          </service>
+          <rulebase>
+            <security><rules>
+              <entry name="Allow_Outbound_Web">
+                <from><member>trust</member></from><to><member>untrust</member></to>
+                <source><member>NET_TRUST_LAN</member></source><destination><member>any</member></destination>
+                <application><member>web-browsing</member><member>ssl</member></application>
+                <service><member>application-default</member></service>
+                <action>allow</action><log-end>yes</log-end>
+              </entry>
+              <entry name="Allow_DMZ_API">
+                <from><member>untrust</member></from><to><member>dmz</member></to>
+                <source><member>any</member></source><destination><member>HOST_DMZ_API</member></destination>
+                <application><member>any</member></application>
+                <service><member>SVC_TCP_8080</member></service>
+                <action>allow</action><log-end>yes</log-end>
+              </entry>
+              <entry name="Deny_All_Log">
+                <from><member>any</member></from><to><member>any</member></to>
+                <source><member>any</member></source><destination><member>any</member></destination>
+                <application><member>any</member></application><service><member>any</member></service>
+                <action>deny</action><log-end>yes</log-end>
+              </entry>
+            </rules></security>
+            <nat><rules>
+              <entry name="Outbound_PAT">
+                <from><member>trust</member></from><to><member>untrust</member></to>
+                <source><member>NET_TRUST_LAN</member></source><destination><member>any</member></destination>
+                <source-translation><dynamic-ip-and-port><interface-address><interface>ethernet1/1</interface></interface-address></dynamic-ip-and-port></source-translation>
+              </entry>
+            </rules></nat>
+          </rulebase>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+  <shared><log-settings><syslog><entry name="SIEM"><server>10.70.10.50</server><port>514</port></entry></syslog></log-settings></shared>
+</config>

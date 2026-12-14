@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<pfsense>
+  <version>23.09</version>
+  <system>
+    <hostname>lab-pfsense-01</hostname>
+    <user><name>admin</name><scope>system</scope><bcrypt-hash>$2y$10$FakeBcryptHashForLabTestingOnly1234567890</bcrypt-hash></user>
+  </system>
+  <interfaces>
+    <wan><if>igb0</if><ipaddr>203.0.113.70</ipaddr><subnet>29</subnet><descr>WAN</descr><enable/></wan>
+    <lan><if>igb1</if><ipaddr>192.168.10.1</ipaddr><subnet>24</subnet><descr>LAN</descr><enable/></lan>
+    <opt1><if>igb2</if><ipaddr>172.16.40.1</ipaddr><subnet>24</subnet><descr>DMZ</descr><enable/></opt1>
+  </interfaces>
+  <aliases>
+    <alias><name>CORP_LAN</name><type>network</type><address>192.168.10.0/24</address><descr>Office LAN</descr></alias>
+    <alias><name>WEB_SRV_01</name><type>host</type><address>172.16.40.10</address><descr>Web Server</descr></alias>
+    <alias><name>PORT_HTTPS_ALT</name><type>port</type><address>8443</address><descr>Alt HTTPS</descr></alias>
+  </aliases>
+  <filter>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><network>CORP_LAN</network></source><destination><any/><port>443</port></destination>
+      <log/><descr>Allow_LAN_HTTPS</descr>
+    </rule>
+    <rule>
+      <type>pass</type><interface>wan</interface><protocol>tcp</protocol>
+      <source><any/></source><destination><address>WEB_SRV_01</address><port>8443</port></destination>
+      <log/><descr>Allow_WAN_Web</descr>
+    </rule>
+    <rule>
+      <type>block</type><interface>wan</interface><protocol>any</protocol>
+      <source><any/></source><destination><any/></destination>
+      <log/><descr>Block_WAN_Default</descr>
+    </rule>
+  </filter>
+  <nat>
+    <rule>
+      <interface>wan</interface><protocol>tcp</protocol><destination><port>443</port></destination>
+      <target>172.16.40.10</target><local-port>8443</local-port><descr>DNAT_Web_443</descr>
+    </rule>
+    <outbound>
+      <rule><interface>wan</interface><source><network>192.168.10.0/24</network></source><descr>Outbound_LAN_NAT</descr></rule>
+    </outbound>
+  </nat>
+  <staticroutes>
+    <route><network>10.200.0.0/16</network><gateway>192.168.10.254</gateway><descr>Branch_Summary</descr></route>
+  </staticroutes>
+  <ipsec>
+    <phase1><iketype>ikev2</iketype><interface>wan</interface><remote-gateway>198.51.100.80</remote-gateway><pre-shared-key>FakePfSensePsk2026!</pre-shared-key><descr>Branch_Tunnel</descr></phase1>
+  </ipsec>
+  <syslog><remoteserver>192.168.10.50:514</remoteserver></syslog>
+</pfsense>

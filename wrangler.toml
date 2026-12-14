@@ -1,0 +1,10 @@
+# migrate.techclick.in — TechClick Firewall Migration Studio (Static SSG on Cloudflare)
+name = "migrate-techclick"
+compatibility_date = "2026-01-01"
+account_id = "65aa28b5b1d1c233c0ab798f79342c5b"
+
+routes = [{ pattern = "migrate.techclick.in", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"

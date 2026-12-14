@@ -1,0 +1,15 @@
+{
+  "name": "migrate-techclick",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TechClick Firewall Migration Studio (migrate.techclick.in) — 100% browser-based firewall config converter, migration guide generator, and SEO playbooks.",
+  "scripts": {
+    "build:pdfs": "node scripts/build-pdfs.mjs",
+    "build:og": "node scripts/build-og.mjs",
+    "build": "node scripts/build-pdfs.mjs && node scripts/build-og.mjs && node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/dev.mjs",
+    "deploy": "npm run build && npx -y wrangler@4 deploy"
+  }
+}

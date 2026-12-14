@@ -1,0 +1,119 @@
+// Static Site Generator for migrate.techclick.in — TechClick Firewall Migration Studio
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SITE, SOURCES, TARGETS } from '../src/data/site.mjs';
+import { GUIDES } from '../src/data/guides.mjs';
+import { BLOG_POSTS } from '../src/data/blog.mjs';
+import { buildHomePage } from '../src/pages/home.mjs';
+import { buildConverterPage } from '../src/pages/converter.mjs';
+import { buildGuidesHubPage, buildGuideDetailPage } from '../src/pages/guides.mjs';
+import {
+  buildExpertMigrationPage,
+  buildSupportedFeaturesPage,
+  buildPrivacyPage,
+  buildBlogIndexPage,
+  buildBlogPostPage,
+  buildNotFoundPage,
+} from '../src/pages/other-pages.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const DIST = path.join(ROOT, 'dist');
+const PUBLIC = path.join(ROOT, 'public');
+
+function copyDir(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name);
+    const d = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
+}
+
+function writeRoute(routePath, html) {
+  const clean = routePath.replace(/^\/+/, '');
+  const outFile = clean.endsWith('.html') ? path.join(DIST, clean) : path.join(DIST, clean, 'index.html');
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, html, 'utf8');
+}
+
+// 1. Clean dist & copy public assets
+fs.rmSync(DIST, { recursive: true, force: true });
+copyDir(PUBLIC, DIST);
+
+// 2. Copy CSS, client JS, and the ESM converter engine for the Web Worker
+const assetsDir = path.join(DIST, 'assets');
+fs.mkdirSync(assetsDir, { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'src', 'styles', 'design-system.css'), path.join(assetsDir, 'design-system.css'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'theme-init.js'), path.join(assetsDir, 'theme-init.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'app.js'), path.join(assetsDir, 'app.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'converter-ui.js'), path.join(assetsDir, 'converter-ui.js'));
+copyDir(path.join(ROOT, 'src', 'engine'), path.join(assetsDir, 'engine'));
+
+// 3. Build all HTML routes
+const builtRoutes = [];
+const register = (route, html, indexable = true) => {
+  writeRoute(route, html);
+  if (indexable) builtRoutes.push(route);
+};
+
+register('/', buildHomePage());
+register('/converter/', buildConverterPage());
+register('/guides/', buildGuidesHubPage());
+for (const g of GUIDES) {
+  register(`/guides/${g.slug}/`, buildGuideDetailPage(g));
+}
+register('/supported-features/', buildSupportedFeaturesPage());
+register('/expert-migration/', buildExpertMigrationPage());
+register('/privacy/', buildPrivacyPage());
+register('/blog/', buildBlogIndexPage());
+for (const post of BLOG_POSTS) {
+  register(`/blog/${post.slug}/`, buildBlogPostPage(post));
+}
+register('/404.html', buildNotFoundPage(), false);
+
+// 4. Generate sitemap.xml, robots.txt, and llms.txt
+const today = new Date().toISOString().slice(0, 10);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${builtRoutes.map((r) => `  <url><loc>${SITE.baseUrl}${r}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap, 'utf8');
+
+const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${SITE.baseUrl}/sitemap.xml
+`;
+fs.writeFileSync(path.join(DIST, 'robots.txt'), robots, 'utf8');
+
+const llmsTxt = `# ${SITE.name} (${SITE.baseUrl})
+> 100% browser-based firewall configuration converter, security rule analyzer, and 7-phase migration guide generator by ${SITE.orgName} (CIN ${SITE.cin}).
+> Privacy Guarantee: ${SITE.privacyBanner} All parsing, secret masking, and PDF generation run locally in a browser Web Worker.
+> Contact: WhatsApp ${SITE.contact.whatsappDisplay} | Email: ${SITE.contact.email} | Enterprise Services: ${SITE.contact.servicesUrl}
+
+## Core Tools & Pages
+- [Home](${SITE.baseUrl}/): Overview, quick-paste converter launcher, supported platforms, and FAQ.
+- [Firewall Config Converter](${SITE.baseUrl}/converter/): Interactive browser-side converter supporting 9 sources x 7 targets with interface mapping, secret masking, security findings, side-by-side diff, 7-phase runbook, and local PDF report.
+- [Supported Features Matrix](${SITE.baseUrl}/supported-features/): 9x7 source-to-target matrix and Full/Partial/Manual feature coverage.
+- [Expert-Assisted Migration](${SITE.baseUrl}/expert-migration/): Remote L3 engineering support for rulebase assessment, conversion review, lab validation, HA staging, and cutover.
+- [Browser-Only Privacy](${SITE.baseUrl}/privacy/): Technical explanation of zero-upload Web Worker processing, automatic secret redaction, and strict CSP.
+
+## Supported Sources (9)
+${SOURCES.map((s) => `- ${s.name} (${s.formats})`).join('\n')}
+
+## Supported Targets (7)
+${TARGETS.map((t) => `- ${t.name}`).join('\n')}
+
+## Firewall Migration Guides (12 Pairs + Free Checklist PDFs)
+${GUIDES.map((g) => `- [${g.title}](${SITE.baseUrl}/guides/${g.slug}/): ${g.description}`).join('\n')}
+
+## Engineering Blog (6 Articles)
+${BLOG_POSTS.map((p) => `- [${p.title}](${SITE.baseUrl}/blog/${p.slug}/): ${p.description}`).join('\n')}
+`;
+fs.writeFileSync(path.join(DIST, 'llms.txt'), llmsTxt, 'utf8');
+
+console.log(`Built ${builtRoutes.length} indexable routes (${GUIDES.length} guides, ${BLOG_POSTS.length} blog posts) + 404.html + sitemap.xml + robots.txt + llms.txt into dist/`);

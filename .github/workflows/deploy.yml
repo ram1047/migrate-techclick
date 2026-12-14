@@ -1,0 +1,37 @@
+name: Deploy migrate.techclick.in
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Unit & Matrix Tests
+        run: node --test tests/*.test.mjs
+
+      - name: Build Checklist PDFs, OG Assets & Static Site
+        run: |
+          node scripts/build-pdfs.mjs
+          node scripts/build-og.mjs
+          node scripts/build.mjs
+
+      - name: Deploy to Cloudflare
+        env:
+          RAW_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          CLEAN_CF_TOKEN="$(printf '%s' "$RAW_CF_TOKEN" | tr -d '[:space:]')"
+          export CLOUDFLARE_API_TOKEN="$CLEAN_CF_TOKEN"
+          export CLOUDFLARE_ACCOUNT_ID="65aa28b5b1d1c233c0ab798f79342c5b"
+          npx -y wrangler@4 deploy --config wrangler.toml

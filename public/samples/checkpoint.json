@@ -1,0 +1,39 @@
+{
+  "version": "R81.20",
+  "hostname": "lab-cp-gw01",
+  "interfaces": [
+    { "name": "eth0", "zone": "External", "ip": "203.0.113.20", "maskLength": 29, "comments": "ISP WAN" },
+    { "name": "eth1", "zone": "Internal", "ip": "10.30.10.1", "maskLength": 24, "comments": "Corp LAN" },
+    { "name": "eth2", "zone": "DMZ", "ip": "172.16.60.1", "maskLength": 24, "comments": "App DMZ" }
+  ],
+  "objects": [
+    { "name": "Net_Corp_LAN", "type": "network", "subnet4": "10.30.10.0", "mask-length4": 24, "comments": "Corporate subnet" },
+    { "name": "Host_App_01", "type": "host", "ipv4-address": "172.16.60.15", "comments": "App server" },
+    { "name": "Host_App_01_Copy", "type": "host", "ipv4-address": "172.16.60.15", "comments": "Duplicate host" },
+    { "name": "Unused_Legacy_Host", "type": "host", "ipv4-address": "10.30.99.99", "comments": "Orphan" },
+    { "name": "api.example.org", "type": "dns-domain", "comments": "Partner API" },
+    { "name": "Grp_Internal_All", "type": "group", "members": ["Net_Corp_LAN"] },
+    { "name": "TCP_8443", "type": "service-tcp", "port": "8443", "comments": "Custom HTTPS" }
+  ],
+  "rulebase": [
+    { "name": "Allow_Corp_HTTPS", "srcZone": "Internal", "dstZone": "External", "source": ["Net_Corp_LAN"], "destination": ["Any"], "service": ["https"], "action": "Accept", "track": "Log", "enabled": true },
+    { "name": "Allow_App_8443", "srcZone": "External", "dstZone": "DMZ", "source": ["Any"], "destination": ["Host_App_01"], "service": ["TCP_8443"], "action": "Accept", "track": "Log", "enabled": true },
+    { "name": "Temp_Migration_Any", "srcZone": "Internal", "dstZone": "DMZ", "source": ["Any"], "destination": ["Any"], "service": ["Any"], "action": "Accept", "track": "None", "enabled": true },
+    { "name": "Disabled_Legacy_Rule", "srcZone": "Internal", "dstZone": "External", "source": ["Net_Corp_LAN"], "destination": ["Any"], "service": ["ssh"], "action": "Accept", "track": "Log", "enabled": false },
+    { "name": "Cleanup_Drop", "srcZone": "Any", "dstZone": "Any", "source": ["Any"], "destination": ["Any"], "service": ["Any"], "action": "Drop", "track": "Log", "enabled": true }
+  ],
+  "nat-rules": [
+    { "name": "Hide_Corp_LAN", "method": "hide", "original-source": "Net_Corp_LAN", "original-destination": "Any", "translated-source": "203.0.113.20" },
+    { "name": "Static_App_DMZ", "method": "static", "original-source": "Host_App_01", "original-destination": "Any", "translated-source": "203.0.113.22" }
+  ],
+  "staticRoutes": [
+    { "destination": "0.0.0.0", "maskLength": 0, "gateway": "203.0.113.17", "interface": "eth0" },
+    { "destination": "10.40.0.0", "maskLength": 16, "gateway": "10.30.10.254", "interface": "eth1" }
+  ],
+  "vpn": [
+    { "name": "Branch_DC_VPN", "peerIp": "198.51.100.30", "localSubnet": "10.30.10.0/24", "remoteSubnet": "10.50.0.0/16", "ikeVersion": "IKEv2", "pre_shared_key": "FakeCpVpnPsk2026!" }
+  ],
+  "syslog": [
+    { "ip": "10.30.10.50", "port": 514, "protocol": "udp" }
+  ]
+}
