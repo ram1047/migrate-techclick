@@ -24,22 +24,23 @@ const HOME_FAQS = [
 
 export function buildHomePage() {
   const bodyHtml = `
-  <section class="section" style="padding-top:38px;">
+  <section class="section hero-topo-wrap" style="padding-top:38px;">
+    <canvas class="hero-topo-canvas" aria-hidden="true"></canvas>
     <div class="wrap">
       <div class="grid-2" style="align-items:start;gap:28px;">
         <div>
           <span class="eyebrow">TechClick Firewall Migration Studio</span>
           <h1>Convert your firewall configuration in minutes. Privately.</h1>
-          <p class="lead">Parse 9 enterprise firewall vendors into a neutral model, mask secrets automatically, audit risky rules, map interfaces, and generate target configs + a 7-phase migration runbook — 100% inside your browser.</p>
+          <p class="lead">Parse 9 enterprise firewall vendors and 4 cloud rule formats into a neutral model, mask secrets automatically, audit risky rules, and generate target configs, Terraform/Bicep IaC, and a 7-phase runbook — 100% inside your browser.</p>
 
           <div class="callout callout-ok" style="margin-bottom:18px;">
-            <strong>Zero-Upload Guarantee:</strong> ${esc(SITE.privacyBanner)} Strict CSP blocks external scripts on the converter page.
+            <strong>Zero-Upload Guarantee:</strong> ${esc(SITE.privacyBanner)} Strict CSP blocks external scripts on converter pages. <a href="/security/">Verify via DevTools &rarr;</a>
           </div>
 
           <div class="btn-row">
-            <a class="btn btn-primary" href="/converter/">Open Full Converter</a>
-            <a class="btn btn-secondary" href="/guides/">Browse 12 Migration Guides</a>
-            <a class="btn btn-secondary" href="/expert-migration/">Get Expert Migration</a>
+            <a class="btn btn-primary" href="/converter/">Open Firewall Converter</a>
+            <a class="btn btn-secondary" href="/cloud-converter/">Cloud SG / NSG Converter</a>
+            <a class="btn btn-secondary" href="/academy/">Free Learning Academy</a>
           </div>
         </div>
 
@@ -170,8 +171,9 @@ export function buildHomePage() {
           )
           .join('\n        ')}
       </div>
-      <div style="margin-top:18px;">
-        <a class="btn btn-secondary" href="/guides/">View All 12 Migration Guides &rarr;</a>
+      <div style="margin-top:18px;" class="btn-row">
+        <a class="btn btn-secondary" href="/guides/">View All ${GUIDES.length} Migration Guides &rarr;</a>
+        <a class="btn btn-primary" href="/expert-migration/">Get Expert-Assisted Migration</a>
       </div>
     </div>
   </section>
@@ -208,5 +210,6 @@ export function buildHomePage() {
     activeNav: '/',
     bodyHtml,
     jsonLd: [faqJsonLd(HOME_FAQS)],
+    extraScripts: ['/assets/network-hero-bg.js'],
   });
 }

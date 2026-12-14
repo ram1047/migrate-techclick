@@ -68,10 +68,12 @@ test('Converter page has ZERO third-party script tags and strict CSP in _headers
   assert.ok(headers.includes("script-src 'self'"), '_headers must restrict script-src to self');
 });
 
-test('sitemap.xml, robots.txt, llms.txt, and all 12 guide checklist PDFs exist in dist/', () => {
-  for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
+test('sitemap.xml, robots.txt, llms.txt, llms-full.txt, 18 guide PDFs & 33 academy PDFs exist in dist/', () => {
+  for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt', 'llms-full.txt']) {
     assert.ok(fs.existsSync(path.join(DIST, f)), `Missing ${f} in dist/`);
   }
-  const pdfs = fs.readdirSync(path.join(DIST, 'guides-pdf')).filter((f) => f.endsWith('.pdf'));
-  assert.equal(pdfs.length, 12, `Expected 12 guide checklist PDFs, found ${pdfs.length}`);
+  const guidePdfs = fs.readdirSync(path.join(DIST, 'guides-pdf')).filter((f) => f.endsWith('.pdf'));
+  assert.equal(guidePdfs.length, 18, `Expected 18 guide checklist PDFs, found ${guidePdfs.length}`);
+  const acadPdfs = fs.readdirSync(path.join(DIST, 'academy-pdf')).filter((f) => f.endsWith('.pdf'));
+  assert.equal(acadPdfs.length, 33, `Expected 33 academy cheatsheet PDFs, found ${acadPdfs.length}`);
 });

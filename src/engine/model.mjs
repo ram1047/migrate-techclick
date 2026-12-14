@@ -191,8 +191,20 @@ export function detectVendor(text) {
     const vm = sample.match(/APIVersion="([^"]+)"/i);
     return { vendor: 'sophos', version: vm ? `SFOS API ${vm[1]}` : 'Sophos XG/SFOS XML', format: 'xml', confidence: 'high' };
   }
-  // Check Point JSON
+  // Cloud JSON formats (AWS SG, Azure NSG, GCP Firewall, OCI Security List)
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    if (/"SecurityGroups"|"IpPermissions"/i.test(sample)) {
+      return { vendor: 'aws-sg', version: 'AWS Security Group / NACL JSON', format: 'json', confidence: 'high' };
+    }
+    if (/"securityRules"|"destinationPortRange"|"sourceAddressPrefix"/i.test(sample)) {
+      return { vendor: 'azure-nsg', version: 'Azure NSG JSON / ARM', format: 'json', confidence: 'high' };
+    }
+    if (/"sourceRanges"|"IPProtocol"|"direction"\s*:\s*"INGRESS"/i.test(sample)) {
+      return { vendor: 'gcp-firewall', version: 'GCP VPC Firewall JSON', format: 'json', confidence: 'high' };
+    }
+    if (/"ingress-security-rules"|"ingressSecurityRules"/i.test(sample)) {
+      return { vendor: 'oci-seclist', version: 'OCI Security List / NSG JSON', format: 'json', confidence: 'high' };
+    }
     if (/"access-rules"|"rulebase"|"objects"|"uid"|"layer"/i.test(sample)) {
       return { vendor: 'checkpoint', version: 'Check Point R8x JSON', format: 'json', confidence: 'high' };
     }

@@ -1,5 +1,5 @@
 // Web Worker — runs 100% in browser thread; zero network calls, zero persistent storage.
-import { parseOnly, runConversion } from './pipeline.mjs';
+import { parseOnly, runConversion, runCloudConversion } from './pipeline.mjs';
 import { buildConversionReportPdf } from './pdf-builder.mjs';
 
 self.onmessage = (event) => {
@@ -14,6 +14,14 @@ self.onmessage = (event) => {
         payload.sourceVendor,
         payload.targetVendor,
         payload.ifaceMap,
+        payload.maskOptions
+      );
+      self.postMessage({ id, ok: true, result: res });
+    } else if (action === 'cloud-convert') {
+      const res = runCloudConversion(
+        payload.rawText,
+        payload.sourceVendor,
+        payload.cloudTarget,
         payload.maskOptions
       );
       self.postMessage({ id, ok: true, result: res });

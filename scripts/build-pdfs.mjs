@@ -4,14 +4,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES } from '../src/data/guides.mjs';
+import { ALL_ACADEMY_GUIDES } from '../src/data/academy-track-4-soc.mjs';
 import { buildPdfUint8Array, wrapLines } from '../src/engine/pdf-builder.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'public', 'guides-pdf');
+const ACAD_DIR = path.join(ROOT, 'public', 'academy-pdf');
 const LOGO_JPG = path.join(ROOT, 'public', 'img', 'techclick_logo.jpg');
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
+fs.mkdirSync(ACAD_DIR, { recursive: true });
 const logoBytes = fs.existsSync(LOGO_JPG) ? new Uint8Array(fs.readFileSync(LOGO_JPG)) : null;
 
 for (const g of GUIDES) {
@@ -63,3 +66,43 @@ for (const g of GUIDES) {
 }
 
 console.log(`Generated ${GUIDES.length} checklist PDFs in public/guides-pdf/`);
+
+// Also generate all 33 Academy Cheatsheet PDFs in public/academy-pdf/
+for (const a of ALL_ACADEMY_GUIDES) {
+  const lines = [];
+  const heading = (t) => {
+    lines.push({ text: '', gap: 7 });
+    lines.push({ text: t, bold: true, size: 11.2, color: '0.10 0.34 0.86', gap: 15 });
+  };
+  const bullet = (t, prefix = '• ', mono = false) => {
+    wrapLines(prefix + t, mono ? 78 : 86).forEach((l) => lines.push({ text: l, mono, size: mono ? 8.3 : 9.2, gap: 12 }));
+  };
+
+  heading('Learning Goal & Theory');
+  bullet(a.goal, '');
+  bullet(a.theory, '');
+
+  if (a.sizing) {
+    heading('Home-Lab VM Sizing');
+    bullet(`CPU: ${a.sizing.cpu} | RAM: ${a.sizing.ram} | Disk: ${a.sizing.disk} | OS: ${a.sizing.os}`, '');
+  }
+
+  heading('Lab Commands Cheatsheet');
+  a.steps.forEach((st, i) => {
+    bullet(`${i + 1}. ${st.title}`, '');
+    st.cmd.split('\n').forEach((cl) => bullet(cl, '   ', true));
+  });
+
+  heading('Verification & Common Fixes');
+  a.verify.forEach((v) => bullet(v, '[ ] '));
+  a.errors.forEach(([e, f]) => bullet(`${e} -> ${f}`, '[!] '));
+
+  const pdfBytes = buildPdfUint8Array({
+    title: `${a.title} — Cheatsheet`,
+    subtitle: 'TechClick Learning Academy | Free Student Cheatsheet (migrate.techclick.in/academy)',
+    lines,
+    logoJpegBytes: logoBytes,
+  });
+  fs.writeFileSync(path.join(ACAD_DIR, `${a.slug}-cheatsheet.pdf`), pdfBytes);
+}
+console.log(`Generated ${ALL_ACADEMY_GUIDES.length} academy cheatsheet PDFs in public/academy-pdf/`);

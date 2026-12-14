@@ -13,7 +13,8 @@ export const SITE = {
   logoWebpPath: '/img/techclick_logo.webp',
   logoAlt: 'TechClick Infosec logo',
   ogImage: '/img/og-default.svg',
-  year: 2026,
+  year: new Date().getFullYear(),
+  updatedDate: new Date().toISOString().slice(0, 10),
   draftDisclaimer:
     'Automated draft. Review and test in a lab before production. Unsupported items are listed in the report.',
   privacyBanner: 'Your configuration never leaves your device.',
@@ -27,11 +28,11 @@ export const SITE = {
   nav: [
     { label: 'Home', href: '/' },
     { label: 'Converter', href: '/converter/' },
-    { label: 'Migration Guides', href: '/guides/' },
-    { label: 'Supported Features', href: '/supported-features/' },
+    { label: 'Cloud Converter', href: '/cloud-converter/' },
+    { label: 'Guides', href: '/guides/' },
+    { label: 'Academy', href: '/academy/' },
+    { label: 'Security', href: '/security/' },
     { label: 'Expert Migration', href: '/expert-migration/' },
-    { label: 'Blog', href: '/blog/' },
-    { label: 'Privacy', href: '/privacy/' },
   ],
   servicesLinks: [
     { label: 'Firewall Migration Desk', href: 'https://services.techclick.in/services/firewall-migration/' },
@@ -42,10 +43,11 @@ export const SITE = {
     { label: 'FortiGate Setup & Handover', href: 'https://services.techclick.in/services/fortigate-firewall-setup-handover/' },
   ],
   sisterSites: [
-    { label: 'services.techclick.in', name: 'Enterprise Security Services', href: 'https://services.techclick.in' },
+    { label: 'services.techclick.in', name: 'Enterprise Security & Cloud Services', href: 'https://services.techclick.in' },
+    { label: 'soc.techclick.in', name: 'SOC Alert Triage Simulator', href: 'https://soc.techclick.in' },
     { label: 'simulator.techclick.in', name: 'Network & Firewall Simulators', href: 'https://simulator.techclick.in' },
-    { label: 'aisec.techclick.in', name: 'AI Security Academy', href: 'https://aisec.techclick.in' },
-    { label: 'net.techclick.in', name: 'Subnet & IPsec Toolkit', href: 'https://net.techclick.in' },
+    { label: 'ai.techclick.in', name: 'Live Cybersecurity Training', href: 'https://ai.techclick.in' },
+    { label: 'support.techclick.in', name: 'Student & Engineering Ticket Desk', href: 'https://support.techclick.in' },
   ],
 };
 

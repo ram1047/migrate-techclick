@@ -1,9 +1,38 @@
 // Unified conversion pipeline: sanitize -> parse -> analyze -> generate -> re-mask -> migration guide
 import { parseConfig } from './parsers/index.mjs';
 import { generateTargetConfig } from './generators/index.mjs';
+import { generateCloudTarget } from './generators/cloud-targets.mjs';
 import { maskSecrets } from './sanitizer.mjs';
 import { analyzeSecurity } from './analyzer.mjs';
 import { buildMigrationGuide } from './migration-guide.mjs';
+
+export function runCloudConversion(rawText, sourceVendor = 'auto', cloudTarget = 'aws-sg-nacl', maskOptions = {}) {
+  const parsed = parseOnly(rawText, sourceVendor, maskOptions);
+  const cloud = generateCloudTarget(parsed.model, cloudTarget);
+  const finalMasked = maskSecrets(cloud.output, maskOptions);
+  return {
+    meta: {
+      sourceVendor: parsed.resolvedVendor,
+      cloudTarget,
+      version: parsed.model.meta.version,
+      hostname: parsed.model.meta.hostname,
+    },
+    output: finalMasked.text,
+    mapped1to1: cloud.mapped1to1,
+    redesignItems: cloud.redesignItems,
+    limitWarnings: cloud.limitWarnings,
+    landingZoneAdvice: cloud.landingZoneAdvice,
+    renameLog: cloud.renameLog,
+    stats: cloud.stats,
+    security: parsed.security,
+    maskSummary: {
+      totalMasked: parsed.maskSummary.totalMasked + finalMasked.summary.totalMasked,
+      publicIpsMasked: parsed.maskSummary.publicIpsMasked,
+      hostnamesMasked: parsed.maskSummary.hostnamesMasked,
+    },
+    disclaimer: 'Automated draft. Review and test in a lab before production. Unsupported items are listed in the report.',
+  };
+}
 
 export function parseOnly(rawText, sourceVendor = 'auto', maskOptions = {}) {
   // Mask secrets BEFORE anything leaves the parser

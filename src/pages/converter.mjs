@@ -69,12 +69,21 @@ export function buildConverterPage() {
         <div style="margin-top:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
             <label class="field-label" for="cv-input" style="margin:0;">Or paste firewall configuration</label>
+            <span id="cv-detect-badge" class="chip chip-accent" style="display:none;"></span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <span class="small muted" style="font-weight:600;display:block;margin-bottom:6px;">Load sample config per vendor (RFC 5737/1918 lab data):</span>
             <div class="btn-row">
-              <button id="cv-load-sample" type="button" class="btn btn-secondary btn-sm">Load sample config</button>
-              <span id="cv-detect-badge" class="chip chip-accent" style="display:none;"></span>
+              ${SOURCES.map((s) => `<button type="button" class="btn btn-secondary btn-sm" data-sample-vendor="${esc(s.id)}">${esc(s.short)}</button>`).join('')}
+              <button id="cv-load-sample" type="button" class="btn btn-secondary btn-sm">Load selected sample</button>
             </div>
           </div>
-          <textarea id="cv-input" class="code-input" placeholder="Paste Cisco ASA, Check Point JSON/CSV/Gaia, FortiGate CLI, Palo Alto XML/set, Juniper SRX, Sophos XG XML, pfSense config.xml, Cisco IOS ACL, or iptables-save output here..."></textarea>
+          <textarea id="cv-input" class="code-input" placeholder="ASA Version 9.18(4)
+hostname lab-asa-edge01
+object network LAN_CORP
+ subnet 10.10.10.0 255.255.255.0
+access-list inside_in extended permit tcp object LAN_CORP any eq https log
+route outside 0.0.0.0 0.0.0.0 203.0.113.1 1"></textarea>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">

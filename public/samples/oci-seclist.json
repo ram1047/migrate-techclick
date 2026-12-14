@@ -1,0 +1,10 @@
+{
+  "display-name": "prod-vcn-app-seclist",
+  "ingress-security-rules": [
+    { "protocol": "6", "source": "0.0.0.0/0", "tcp-options": { "destination-port-range": { "min": 443, "max": 443 } }, "description": "Public HTTPS" },
+    { "protocol": "6", "source": "10.40.0.0/16", "tcp-options": { "destination-port-range": { "min": 1521, "max": 1521 } }, "description": "Oracle DB internal" }
+  ],
+  "egress-security-rules": [
+    { "protocol": "all", "destination": "0.0.0.0/0", "description": "Allow outbound" }
+  ]
+}

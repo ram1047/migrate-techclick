@@ -9,6 +9,7 @@ import { parseSophos } from './sophos.mjs';
 import { parsePfSense } from './pfsense.mjs';
 import { parseCiscoIos } from './cisco-ios.mjs';
 import { parseIptables } from './iptables.mjs';
+import { parseAwsSgJson, parseAzureNsgJson, parseGcpFirewallJson, parseOciSecListJson } from './cloud-rules.mjs';
 
 const PARSERS = {
   'cisco-asa': parseCiscoAsa,
@@ -20,6 +21,10 @@ const PARSERS = {
   pfsense: parsePfSense,
   'cisco-ios': parseCiscoIos,
   iptables: parseIptables,
+  'aws-sg': parseAwsSgJson,
+  'azure-nsg': parseAzureNsgJson,
+  'gcp-firewall': parseGcpFirewallJson,
+  'oci-seclist': parseOciSecListJson,
 };
 
 export function parseConfig(rawText, selectedVendor = 'auto') {

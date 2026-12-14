@@ -29,15 +29,18 @@ function buildConceptMapSvg(guide) {
 
 export function buildGuidesHubPage() {
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Migration Guides</span></nav>
-      <div class="section-head">
-        <span class="eyebrow">12 Vendor-to-Vendor Playbooks</span>
-        <h1>Firewall Migration Guides &amp; Free Checklists</h1>
-        <p class="lead">Answer-first migration playbooks with feature matrices, terminology concept maps, common pitfalls, step-by-step runbooks, and downloadable checklist PDFs.</p>
+      <div class="section-head" style="margin-bottom:0;">
+        <span class="eyebrow">${GUIDES.length} Vendor &amp; Cloud Migration Playbooks</span>
+        <h1>Firewall &amp; Cloud Migration Guides</h1>
+        <p class="lead" style="margin-bottom:0;">Answer-first migration playbooks with feature matrices, terminology concept maps, common pitfalls, step-by-step runbooks, and free downloadable checklist PDFs.</p>
       </div>
-
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
       <div class="grid-3">
         ${GUIDES.map(
           (g) => `<article class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
@@ -48,7 +51,7 @@ export function buildGuidesHubPage() {
             </div>
             <div class="btn-row" style="margin-top:12px;">
               <a class="btn btn-primary btn-sm" href="/guides/${esc(g.slug)}/">Read Guide</a>
-              <a class="btn btn-secondary btn-sm" href="/converter/?source=${esc(g.srcId)}&amp;target=${esc(g.tgtId)}">Convert</a>
+              <a class="btn btn-secondary btn-sm" href="${esc(g.converterPath || `/converter/?source=${g.srcId}&target=${g.tgtId}`)}">Convert</a>
             </div>
           </article>`
         ).join('\n        ')}
@@ -57,8 +60,8 @@ export function buildGuidesHubPage() {
   </section>`;
 
   return renderPage({
-    title: 'Firewall Migration Guides (12 Vendor Pairs) | TechClick',
-    description: 'Firewall migration guides for Cisco ASA, Check Point, FortiGate, Palo Alto, Juniper SRX, Sophos, pfSense, FTD & iptables with free checklist PDFs.',
+    title: `Firewall & Cloud Migration Guides (${GUIDES.length} Pairs) | TechClick`,
+    description: `Step-by-step migration guides (${GUIDES.length} pairs) for ASA, Check Point, FortiGate, Palo Alto, Juniper SRX, Sophos, pfSense, AWS, Azure, GCP & OCI.`,
     canonicalPath: '/guides/',
     activeNav: '/guides/',
     bodyHtml,
@@ -96,9 +99,8 @@ export function buildGuideDetailPage(guide) {
       </div>
 
       <div class="btn-row" style="margin:18px 0 28px;">
-        <a class="btn btn-primary" href="/converter/?source=${esc(guide.srcId)}&amp;target=${esc(guide.tgtId)}">Try the Converter (${esc(guide.srcName)} &rarr; ${esc(guide.tgtName)})</a>
+        <a class="btn btn-primary" href="${esc(guide.converterPath || `/converter/?source=${guide.srcId}&target=${guide.tgtId}`)}">Try the Converter (${esc(guide.srcName)} &rarr; ${esc(guide.tgtName)})</a>
         <a class="btn btn-secondary" href="/guides-pdf/${esc(guide.slug)}-checklist.pdf" download>Download Free Checklist PDF</a>
-        <a class="btn btn-secondary" href="/expert-migration/">Get Expert-Assisted Migration</a>
       </div>
 
       <h2>Source &rarr; Target Concept Map Infographic</h2>

@@ -326,8 +326,7 @@
     }
   });
 
-  $('cv-load-sample')?.addEventListener('click', async () => {
-    const src = elSource.value === 'auto' ? 'cisco-asa' : elSource.value;
+  async function loadSampleFor(src) {
     const url = SAMPLE_MAP[src] || SAMPLE_MAP['cisco-asa'];
     try {
       const resp = await fetch(url);
@@ -340,6 +339,15 @@
     } catch (err) {
       setStatus('Failed to load sample: ' + err.message, 'err');
     }
+  }
+
+  $('cv-load-sample')?.addEventListener('click', () => {
+    const src = elSource.value === 'auto' ? 'cisco-asa' : elSource.value;
+    loadSampleFor(src);
+  });
+
+  document.querySelectorAll('[data-sample-vendor]').forEach((btn) => {
+    btn.addEventListener('click', () => loadSampleFor(btn.getAttribute('data-sample-vendor')));
   });
 
   $('cv-clear-btn')?.addEventListener('click', () => {

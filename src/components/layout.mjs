@@ -144,11 +144,13 @@ export function renderPage({
           <h4>Migration Studio</h4>
           <ul>
             <li><a href="/converter/">Firewall Config Converter</a></li>
-            <li><a href="/guides/">Migration Guides (12 Pairs)</a></li>
+            <li><a href="/cloud-converter/">Cloud Firewall Converter</a></li>
+            <li><a href="/guides/">Migration Guides</a></li>
+            <li><a href="/academy/">Student Learning Academy</a></li>
             <li><a href="/supported-features/">Supported Features Matrix</a></li>
             <li><a href="/expert-migration/">Expert-Assisted Migration</a></li>
             <li><a href="/blog/">Migration Engineering Blog</a></li>
-            <li><a href="/privacy/">Browser-Only Privacy</a></li>
+            <li><a href="/security/">Browser Security &amp; CSP</a> · <a href="/privacy/">Privacy</a></li>
           </ul>
         </div>
 
@@ -173,7 +175,7 @@ export function renderPage({
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; ${SITE.year} ${esc(SITE.orgName)}. All rights reserved.</span>
+        <span>&copy; ${SITE.year} ${esc(SITE.orgName)}. Updated ${esc(SITE.updatedDate)}. All rights reserved.</span>
         <span>${esc(SITE.privacyBanner)}</span>
       </div>
     </div>

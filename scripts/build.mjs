@@ -5,13 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { SITE, SOURCES, TARGETS } from '../src/data/site.mjs';
 import { GUIDES } from '../src/data/guides.mjs';
 import { BLOG_POSTS } from '../src/data/blog.mjs';
+import { ALL_ACADEMY_GUIDES } from '../src/data/academy-track-4-soc.mjs';
 import { buildHomePage } from '../src/pages/home.mjs';
 import { buildConverterPage } from '../src/pages/converter.mjs';
+import { buildCloudConverterPage } from '../src/pages/cloud-converter.mjs';
 import { buildGuidesHubPage, buildGuideDetailPage } from '../src/pages/guides.mjs';
+import { buildAcademyHubPage, buildAcademyGuidePage } from '../src/pages/academy.mjs';
 import {
   buildExpertMigrationPage,
   buildSupportedFeaturesPage,
   buildPrivacyPage,
+  buildSecurityPage,
   buildBlogIndexPage,
   buildBlogPostPage,
   buildNotFoundPage,
@@ -50,6 +54,9 @@ fs.copyFileSync(path.join(ROOT, 'src', 'styles', 'design-system.css'), path.join
 fs.copyFileSync(path.join(ROOT, 'src', 'client', 'theme-init.js'), path.join(assetsDir, 'theme-init.js'));
 fs.copyFileSync(path.join(ROOT, 'src', 'client', 'app.js'), path.join(assetsDir, 'app.js'));
 fs.copyFileSync(path.join(ROOT, 'src', 'client', 'converter-ui.js'), path.join(assetsDir, 'converter-ui.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'cloud-converter-ui.js'), path.join(assetsDir, 'cloud-converter-ui.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'network-hero-bg.js'), path.join(assetsDir, 'network-hero-bg.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'quiz.js'), path.join(assetsDir, 'quiz.js'));
 copyDir(path.join(ROOT, 'src', 'engine'), path.join(assetsDir, 'engine'));
 
 // 3. Build all HTML routes
@@ -61,12 +68,18 @@ const register = (route, html, indexable = true) => {
 
 register('/', buildHomePage());
 register('/converter/', buildConverterPage());
+register('/cloud-converter/', buildCloudConverterPage());
 register('/guides/', buildGuidesHubPage());
 for (const g of GUIDES) {
   register(`/guides/${g.slug}/`, buildGuideDetailPage(g));
 }
+register('/academy/', buildAcademyHubPage());
+for (const a of ALL_ACADEMY_GUIDES) {
+  register(`/academy/${a.slug}/`, buildAcademyGuidePage(a));
+}
 register('/supported-features/', buildSupportedFeaturesPage());
 register('/expert-migration/', buildExpertMigrationPage());
+register('/security/', buildSecurityPage());
 register('/privacy/', buildPrivacyPage());
 register('/blog/', buildBlogIndexPage());
 for (const post of BLOG_POSTS) {
@@ -77,18 +90,17 @@ register('/404.html', buildNotFoundPage(), false);
 // 4. Generate SEO-ready sitemap.xml (with priority & changefreq + checklist PDFs), robots.txt, IndexNow key, and llms.txt
 const today = new Date().toISOString().slice(0, 10);
 const priorityFor = (r) => {
-  if (r === '/' || r === '/converter/') return { freq: 'weekly', prio: '1.0' };
-  if (r === '/guides/' || r === '/expert-migration/' || r === '/supported-features/') return { freq: 'weekly', prio: '0.9' };
-  if (r.startsWith('/guides/')) return { freq: 'monthly', prio: '0.85' };
+  if (r === '/' || r === '/converter/' || r === '/cloud-converter/') return { freq: 'weekly', prio: '1.0' };
+  if (r === '/guides/' || r === '/academy/' || r === '/expert-migration/' || r === '/supported-features/') return { freq: 'weekly', prio: '0.9' };
+  if (r.startsWith('/guides/') || r.startsWith('/academy/')) return { freq: 'monthly', prio: '0.85' };
   if (r === '/blog/' || r.startsWith('/blog/')) return { freq: 'monthly', prio: '0.8' };
   return { freq: 'monthly', prio: '0.6' };
 };
 
-const pdfUrls = GUIDES.map((g) => ({
-  loc: `${SITE.baseUrl}/guides-pdf/${g.slug}-checklist.pdf`,
-  freq: 'monthly',
-  prio: '0.7',
-}));
+const pdfUrls = [
+  ...GUIDES.map((g) => ({ loc: `${SITE.baseUrl}/guides-pdf/${g.slug}-checklist.pdf`, freq: 'monthly', prio: '0.7' })),
+  ...ALL_ACADEMY_GUIDES.map((a) => ({ loc: `${SITE.baseUrl}/academy-pdf/${a.slug}-cheatsheet.pdf`, freq: 'monthly', prio: '0.65' })),
+];
 
 const allSitemapEntries = [
   ...builtRoutes.map((r) => ({ loc: `${SITE.baseUrl}${r}`, ...priorityFor(r) })),
@@ -143,22 +155,30 @@ const llmsTxt = `# ${SITE.name} (${SITE.baseUrl})
 ## Core Tools & Pages
 - [Home](${SITE.baseUrl}/): Overview, quick-paste converter launcher, supported platforms, and FAQ.
 - [Firewall Config Converter](${SITE.baseUrl}/converter/): Interactive browser-side converter supporting 9 sources x 7 targets with interface mapping, secret masking, security findings, side-by-side diff, 7-phase runbook, and local PDF report.
+- [Cloud Firewall & Security Group Converter](${SITE.baseUrl}/cloud-converter/): Browser-side converter from on-prem firewalls or AWS SG / Azure NSG / GCP / OCI JSON into AWS, Azure, GCP & OCI Terraform/Bicep/Suricata.
+- [Student Learning Academy](${SITE.baseUrl}/academy/): ${ALL_ACADEMY_GUIDES.length} free step-by-step lab guides across Server Migration, Firewall Migration, Cloud Migration & SOC Tools Implementation.
 - [Supported Features Matrix](${SITE.baseUrl}/supported-features/): 9x7 source-to-target matrix and Full/Partial/Manual feature coverage.
 - [Expert-Assisted Migration](${SITE.baseUrl}/expert-migration/): Remote L3 engineering support for rulebase assessment, conversion review, lab validation, HA staging, and cutover.
-- [Browser-Only Privacy](${SITE.baseUrl}/privacy/): Technical explanation of zero-upload Web Worker processing, automatic secret redaction, and strict CSP.
+- [Browser Security & DevTools Verification](${SITE.baseUrl}/security/) · [Privacy](${SITE.baseUrl}/privacy/): Zero-upload Web Worker processing, automatic secret redaction, and strict CSP.
 
-## Supported Sources (9)
+## Supported Sources (9 Firewalls + 4 Cloud JSONs)
 ${SOURCES.map((s) => `- ${s.name} (${s.formats})`).join('\n')}
+- AWS Security Group / NACL JSON, Azure NSG JSON/ARM, GCP VPC Firewall JSON, OCI Security List / NSG JSON
 
-## Supported Targets (7)
+## Supported Targets (7 Firewalls + 5 Cloud IaC Targets)
 ${TARGETS.map((t) => `- ${t.name}`).join('\n')}
+- AWS SG + NACL (Terraform), AWS Network Firewall (Suricata + Terraform), Azure NSG + Firewall Policy (Terraform + Bicep), GCP VPC Firewall / Cloud NGFW (Terraform), OCI Security Lists / NSG (Terraform)
 
-## Firewall Migration Guides (12 Pairs + Free Checklist PDFs)
+## Firewall & Cloud Migration Guides (${GUIDES.length} Pairs + Free Checklist PDFs)
 ${GUIDES.map((g) => `- [${g.title}](${SITE.baseUrl}/guides/${g.slug}/): ${g.description}`).join('\n')}
 
-## Engineering Blog (6 Articles)
+## Student Learning Academy (${ALL_ACADEMY_GUIDES.length} Lab Guides + Cheatsheet PDFs)
+${ALL_ACADEMY_GUIDES.map((a) => `- [${a.title}](${SITE.baseUrl}/academy/${a.slug}/): ${a.description}`).join('\n')}
+
+## Engineering Blog (${BLOG_POSTS.length} Articles)
 ${BLOG_POSTS.map((p) => `- [${p.title}](${SITE.baseUrl}/blog/${p.slug}/): ${p.description}`).join('\n')}
 `;
 fs.writeFileSync(path.join(DIST, 'llms.txt'), llmsTxt, 'utf8');
+fs.writeFileSync(path.join(DIST, 'llms-full.txt'), llmsTxt + '\n## Cross-Linked TechClick Ecosystem\n- https://services.techclick.in/cloud-migration/\n- https://services.techclick.in/soc-implementation/\n- https://soc.techclick.in/\n- https://simulator.techclick.in/\n- https://ai.techclick.in/\n- https://support.techclick.in/\n', 'utf8');
 
-console.log(`Built ${builtRoutes.length} indexable routes (${GUIDES.length} guides, ${BLOG_POSTS.length} blog posts) + 404.html + sitemap.xml + robots.txt + llms.txt into dist/`);
+console.log(`Built ${builtRoutes.length} indexable routes (${GUIDES.length} guides, ${ALL_ACADEMY_GUIDES.length} academy guides, ${BLOG_POSTS.length} blog posts) + 404.html + sitemap.xml (${allSitemapEntries.length} URLs) + robots.txt + llms.txt + llms-full.txt into dist/`);

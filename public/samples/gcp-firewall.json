@@ -1,0 +1,5 @@
+[
+  { "name": "allow-https-ingress", "direction": "INGRESS", "priority": 1000, "sourceRanges": ["0.0.0.0/0"], "allowed": [{ "IPProtocol": "tcp", "ports": ["443"] }], "logConfig": { "enable": true }, "description": "Public web HTTPS" },
+  { "name": "allow-internal-grpc", "direction": "INGRESS", "priority": 1100, "sourceRanges": ["10.30.0.0/16"], "allowed": [{ "IPProtocol": "tcp", "ports": ["8080-8090"] }], "logConfig": { "enable": true }, "description": "Internal microservices" },
+  { "name": "deny-telnet", "direction": "INGRESS", "priority": 1200, "sourceRanges": ["0.0.0.0/0"], "denied": [{ "IPProtocol": "tcp", "ports": ["23"] }], "description": "Block Telnet" }
+]

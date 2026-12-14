@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { SOURCES, TARGETS } from '../src/data/site.mjs';
 import { detectVendor } from '../src/engine/model.mjs';
 import { maskSecrets } from '../src/engine/sanitizer.mjs';
-import { parseOnly, runConversion } from '../src/engine/pipeline.mjs';
+import { parseOnly, runConversion, runCloudConversion } from '../src/engine/pipeline.mjs';
 import { buildConversionReportPdf } from '../src/engine/pdf-builder.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -99,6 +99,27 @@ test('Full 9x7 = 63 round-trip matrix conversion + syntax validation + zero secr
         assert.ok(!res.output.includes(sec), `${src.id} -> ${tgt.id}: SECRET LEAKED (${sec})`);
       }
       assert.equal(res.guide.phases.length, 7, `${src.id} -> ${tgt.id}: expected 7 migration phases`);
+    }
+  }
+});
+
+test('Cloud converter parses AWS SG, Azure NSG, GCP FW & OCI SecList JSON and generates all 5 cloud IaC targets', () => {
+  const cloudSamples = [
+    ['aws-sg', 'samples/aws-sg.json'],
+    ['azure-nsg', 'samples/azure-nsg.json'],
+    ['gcp-firewall', 'samples/gcp-firewall.json'],
+    ['oci-seclist', 'samples/oci-seclist.json'],
+  ];
+  const cloudTargets = ['aws-sg-nacl', 'aws-network-firewall', 'azure-nsg-fw', 'gcp-vpc-ngfw', 'oci-seclist-nsg'];
+
+  for (const [vendor, rel] of cloudSamples) {
+    const raw = fs.readFileSync(path.join(ROOT, 'public', rel), 'utf8');
+    assert.equal(detectVendor(raw).vendor, vendor, `Expected auto-detect ${vendor}`);
+    for (const ct of cloudTargets) {
+      const res = runCloudConversion(raw, 'auto', ct);
+      assert.ok(res.stats.convertedRules > 0, `${vendor} -> ${ct}: expected >0 cloud rules`);
+      assert.ok(res.output.includes('Automated draft.'), `${vendor} -> ${ct}: missing draft disclaimer`);
+      assert.ok(res.landingZoneAdvice.length > 20, `${vendor} -> ${ct}: missing landing zone advice`);
     }
   }
 });

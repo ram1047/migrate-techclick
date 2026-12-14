@@ -362,6 +362,64 @@ export function buildBlogPostPage(post) {
   });
 }
 
+export function buildSecurityPage() {
+  const bodyHtml = `
+  <section class="section inner-hero-bg" style="padding:32px 0;">
+    <div class="wrap">
+      <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Security &amp; Verification</span></nav>
+      <span class="eyebrow">Zero-Upload Browser Security Model</span>
+      <h1>How to Verify Browser-Only Security &amp; CSP</h1>
+      <div class="answer-first"><strong>Answer-First Summary:</strong> TechClick Firewall Migration Studio executes 100% of configuration parsing, secret masking, Terraform/CLI generation, and PDF creation inside a local browser Web Worker. Strict Content-Security-Policy headers block third-party scripts, and you can confirm zero network traffic yourself in Browser DevTools.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid-2" style="margin-bottom:24px;">
+        <div class="card">
+          <h3>Step-by-Step DevTools Network Verification</h3>
+          <ol class="small muted" style="padding-left:18px;margin:0;">
+            <li style="margin-bottom:8px;">Open <a href="/converter/">/converter/</a> or <a href="/cloud-converter/">/cloud-converter/</a> in Chrome, Edge, Firefox, or Safari.</li>
+            <li style="margin-bottom:8px;">Press <code>F12</code> (or <code>Cmd+Opt+I</code>) and open the <strong>Network</strong> tab.</li>
+            <li style="margin-bottom:8px;">Click <strong>Clear</strong> (trash icon) in DevTools so the request log is empty.</li>
+            <li style="margin-bottom:8px;">Paste your firewall config, click <strong>Parse &amp; Detect</strong>, map interfaces, and click <strong>Convert Configuration</strong>.</li>
+            <li>Observe the Network tab: <strong>0 outgoing POST/PUT/GET requests</strong> are triggered during parsing, masking, or conversion. Even turning on Airplane Mode / Offline mode after page load works identically.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Enforced Technical Controls</h3>
+          <ul class="small muted" style="padding-left:18px;margin:0;">
+            <li style="margin-bottom:8px;"><strong>Strict CSP on Converters:</strong> <code>script-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'</code> — zero external analytics or third-party scripts.</li>
+            <li style="margin-bottom:8px;"><strong>Automatic Secret Redaction:</strong> PSKs, passwords, ENC/crypt/bcrypt hashes, SNMP communities, RADIUS/TACACS keys, API tokens, and PEM keys are masked before output.</li>
+            <li style="margin-bottom:8px;"><strong>Zero Persistent Storage:</strong> Config text is never stored in <code>localStorage</code>, <code>sessionStorage</code>, cookies, or IndexedDB.</li>
+            <li><strong>Instant Memory Wipe:</strong> Clicking <em>Clear all</em> terminates the Web Worker thread and clears all DOM/JS references.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/converter/">Test in Firewall Converter</a>
+        <a class="btn btn-secondary" href="/cloud-converter/">Test in Cloud Converter</a>
+        <a class="btn btn-secondary" href="/privacy/">Read Privacy Policy</a>
+      </div>
+    </div>
+  </section>`;
+
+  return renderPage({
+    title: 'Browser-Only Security & CSP Verification | TechClick',
+    description: 'Verify how migrate.techclick.in converts firewall configs 100% locally in your browser with strict CSP, secret masking & zero network requests.',
+    canonicalPath: '/security/',
+    activeNav: '/security/',
+    bodyHtml,
+    jsonLd: [
+      breadcrumbJsonLd([
+        { label: 'Home', href: '/' },
+        { label: 'Security & Verification', href: '/security/' },
+      ]),
+    ],
+  });
+}
+
 export function buildNotFoundPage() {
   const bodyHtml = `
   <section class="section" style="padding:72px 0;text-align:center;">
