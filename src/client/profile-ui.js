@@ -161,6 +161,135 @@
     });
   }
 
+  function renderTickets(list) {
+    var host = $('pf-ticket-list');
+    if (!host) return;
+    if (!list || !list.length) {
+      host.innerHTML = '<div class="card"><p class="muted" style="margin:0;">No support tickets submitted yet. Need help? <a href="/expert-migration/#support-form">Submit a Support Ticket &rarr;</a></p></div>';
+      return;
+    }
+    host.innerHTML = list
+      .map(function (t) {
+        var chipCls = t.status === 'resolved' ? 'chip-ok' : t.status === 'in_progress' ? 'chip-warn' : 'chip-accent';
+        return (
+          '<div class="card" style="margin-bottom:12px;padding:14px 16px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
+          '<div><strong>' + esc(t.id) + '</strong> · ' + esc(t.topic) + ' <span class="chip ' + chipCls + '" style="margin-left:6px;">' + esc(t.status) + '</span></div>' +
+          '<span class="small muted">' + esc(t.created_at) + ' UTC</span>' +
+          '</div>' +
+          '<div class="small muted" style="margin-bottom:6px;">' + esc(t.source_vendor || '-') + ' &rarr; ' + esc(t.target_vendor || '-') + '</div>' +
+          '<div class="small" style="white-space:pre-wrap;">' + esc(t.message) + '</div>' +
+          '</div>'
+        );
+      })
+      .join('');
+  }
+
+  var activeAdminFilter = '';
+  function loadAdminSupport(statusFilter) {
+    activeAdminFilter = statusFilter || '';
+    var listHost = $('pf-admin-support-list');
+    var statsHost = $('pf-admin-support-stats');
+    if (!listHost) return;
+    listHost.innerHTML = '<p class="small muted">Loading support tickets…</p>';
+    var qs = activeAdminFilter ? '?status=' + encodeURIComponent(activeAdminFilter) : '';
+    fetch('/api/admin/support' + qs, { credentials: 'include' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok) {
+          listHost.innerHTML = '<p class="small muted">Could not load admin tickets.</p>';
+          return;
+        }
+        var c = data.counts || {};
+        if (statsHost) {
+          statsHost.innerHTML =
+            '<div class="stat-box"><div class="stat-val">' + (c.total || 0) + '</div><div class="stat-lbl">Total Tickets</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + (c.new || 0) + '</div><div class="stat-lbl">New</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + (c.in_progress || 0) + '</div><div class="stat-lbl">In Progress</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + (c.resolved || 0) + '</div><div class="stat-lbl">Resolved</div></div>';
+        }
+        var reqs = data.requests || [];
+        if (!reqs.length) {
+          listHost.innerHTML = '<p class="small muted">No support tickets in this view.</p>';
+          return;
+        }
+        listHost.innerHTML = reqs
+          .map(function (r) {
+            var chipCls = r.status === 'resolved' ? 'chip-ok' : r.status === 'in_progress' ? 'chip-warn' : 'chip-accent';
+            var waNum = String(r.phone || '').replace(/[^0-9]/g, '');
+            return (
+              '<div class="card" style="margin-bottom:12px;padding:14px 16px;background:var(--bg-tint);">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
+              '<div><strong>' + esc(r.id) + '</strong> · ' + esc(r.topic) + ' ' +
+              '<span class="chip ' + chipCls + '">' + esc(r.status) + '</span> ' +
+              (r.email_sent ? '<span class="chip chip-ok">Email Sent</span>' : '<span class="chip chip-warn">Email Pending</span>') +
+              '</div><span class="small muted">' + esc(r.created_at) + ' UTC</span></div>' +
+              '<div class="small" style="margin-bottom:6px;"><strong>' + esc(r.name) + '</strong> &lt;<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>&gt;' +
+              (r.phone ? ' · ' + esc(r.phone) : '') + (r.org ? ' · ' + esc(r.org) : '') + '</div>' +
+              '<div class="small muted" style="margin-bottom:8px;">Platforms: ' + esc(r.source_vendor || '-') + ' &rarr; ' + esc(r.target_vendor || '-') + ' · Page: ' + esc(r.page_url || '/') + '</div>' +
+              '<div class="small" style="white-space:pre-wrap;padding:10px;border-radius:6px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;">' + esc(r.message) + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<select data-sup-status="' + esc(r.id) + '" style="width:auto;padding:6px 10px;">' +
+              '<option value="new"' + (r.status === 'new' ? ' selected' : '') + '>New</option>' +
+              '<option value="in_progress"' + (r.status === 'in_progress' ? ' selected' : '') + '>In Progress</option>' +
+              '<option value="resolved"' + (r.status === 'resolved' ? ' selected' : '') + '>Resolved</option>' +
+              '</select>' +
+              '<input data-sup-notes="' + esc(r.id) + '" type="text" placeholder="Admin notes…" value="' + esc(r.admin_notes || '') + '" style="flex:1;min-width:160px;padding:6px 10px;">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-sup-save="' + esc(r.id) + '">Save</button>' +
+              (waNum ? '<a class="btn btn-secondary btn-sm" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener">WhatsApp ↗</a>' : '') +
+              '<button type="button" class="btn btn-danger btn-sm" data-sup-del="' + esc(r.id) + '">Delete</button>' +
+              '</div></div>'
+            );
+          })
+          .join('');
+
+        listHost.querySelectorAll('[data-sup-save]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-sup-save');
+            var st = listHost.querySelector('[data-sup-status="' + id + '"]');
+            var nt = listHost.querySelector('[data-sup-notes="' + id + '"]');
+            fetch('/api/admin/support/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              credentials: 'include',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ status: st ? st.value : 'new', admin_notes: nt ? nt.value : '' }),
+            })
+              .then(function (r) { return r.json(); })
+              .then(function () {
+                showStatus('Ticket ' + id + ' updated.', 'ok');
+                loadAdminSupport(activeAdminFilter);
+              })
+              .catch(function () { showStatus('Failed to update ticket.', 'err'); });
+          });
+        });
+
+        listHost.querySelectorAll('[data-sup-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-sup-del');
+            if (!window.confirm('Delete ticket ' + id + '?')) return;
+            fetch('/api/admin/support/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'include' })
+              .then(function () {
+                showStatus('Ticket ' + id + ' deleted.', 'ok');
+                loadAdminSupport(activeAdminFilter);
+              })
+              .catch(function () { showStatus('Failed to delete ticket.', 'err'); });
+          });
+        });
+      })
+      .catch(function () { listHost.innerHTML = '<p class="small muted">Error loading support tickets.</p>'; });
+  }
+
+  document.querySelectorAll('[data-sup-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      loadAdminSupport(btn.getAttribute('data-sup-filter'));
+    });
+  });
+
+  var refreshSupBtn = $('pf-refresh-support-btn');
+  if (refreshSupBtn) {
+    refreshSupBtn.addEventListener('click', function () { loadAdminSupport(activeAdminFilter); });
+  }
+
   function loadAll() {
     fetch('/api/me', { credentials: 'include' })
       .then(function (r) { return r.json(); })
@@ -180,12 +309,14 @@
         $('pf-save-toggle').checked = Boolean(me.prefs?.save_history);
         if (me.user.isAdmin && $('pf-admin-card')) {
           $('pf-admin-card').style.display = 'block';
+          loadAdminSupport(activeAdminFilter);
         }
         return fetch('/api/history', { credentials: 'include' })
           .then(function (r) { return r.json(); })
           .then(function (h) {
             renderConversions(h.conversions || []);
             renderChats(h.chats || []);
+            renderTickets(h.tickets || []);
           });
       })
       .catch(function () {

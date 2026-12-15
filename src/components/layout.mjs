@@ -74,8 +74,8 @@ export function renderPage({
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261215b">
-  <script src="/assets/theme-init.js?v=20261215b"></script>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261215c">
+  <script src="/assets/theme-init.js?v=20261215c"></script>
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n  ')}
 </head>
 <body>
@@ -185,8 +185,8 @@ export function renderPage({
     </div>
   </footer>
 
-  <script src="/assets/app.js?v=20261215b" defer></script>
-  <script src="/assets/chatbot.js?v=20261215b" defer></script>
+  <script src="/assets/app.js?v=20261215c" defer></script>
+  <script src="/assets/chatbot.js?v=20261215c" defer></script>
   ${extraScripts.map((s) => `<script src="${esc(s)}" defer></script>`).join('\n  ')}
 </body>
 </html>`;

@@ -36,22 +36,69 @@
     });
   }
 
-  // Expert migration enquiry form -> composes WhatsApp message client-side (zero server storage)
+  // Support & Migration Request Form -> saves to D1 Admin Dashboard + sends Brevo email notification
   var enquiryForm = document.getElementById('expert-enquiry-form');
   if (enquiryForm) {
     enquiryForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      var btn = document.getElementById('ex-submit-btn');
+      var statusEl = document.getElementById('support-form-status');
       var fd = new FormData(enquiryForm);
-      var msg = [
-        'Hi TechClick Firewall Migration Desk,',
-        'Organisation: ' + (fd.get('org') || '-'),
-        'Source Firewall: ' + (fd.get('source') || '-'),
-        'Target Firewall: ' + (fd.get('target') || '-'),
-        'Rule / Object Scale: ' + (fd.get('scale') || '-'),
-        'Timeline: ' + (fd.get('timeline') || '-'),
-        'Notes: ' + (fd.get('notes') || '-'),
-      ].join('\n');
-      window.open('https://wa.me/919277229456?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Submitting ticket…';
+      }
+      if (statusEl) {
+        statusEl.className = 'callout';
+        statusEl.textContent = 'Submitting your support ticket…';
+        statusEl.style.display = 'block';
+      }
+      fetch('/api/support', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: fd.get('name') || '',
+          email: fd.get('email') || '',
+          phone: fd.get('phone') || '',
+          org: fd.get('org') || '',
+          source_vendor: fd.get('source') || '',
+          target_vendor: fd.get('target') || '',
+          topic: fd.get('topic') || 'Firewall Migration Support',
+          message: fd.get('notes') || '',
+          page: window.location.pathname,
+        }),
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.ok) {
+            if (statusEl) {
+              statusEl.className = 'callout callout-err';
+              statusEl.textContent = (res.data && res.data.error) || 'Could not submit ticket. Please try again.';
+            }
+            return;
+          }
+          enquiryForm.reset();
+          if (statusEl) {
+            statusEl.className = 'callout callout-ok';
+            statusEl.innerHTML =
+              '<strong>Ticket ' + String(res.data.ticketId || '') + ' submitted!</strong> ' +
+              (res.data.emailSent ? 'Confirmation email sent &amp; TechClick L3 team notified. ' : 'Logged on TechClick Admin Dashboard. ') +
+              '<a href="' + String(res.data.whatsappUrl || 'https://wa.me/919277229456') + '" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:600;">Fast-track on WhatsApp ↗</a>';
+          }
+        })
+        .catch(function () {
+          if (statusEl) {
+            statusEl.className = 'callout callout-err';
+            statusEl.textContent = 'Network error submitting ticket. Please try again or contact WhatsApp +91 92772 29456.';
+          }
+        })
+        .finally(function () {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Submit Support Ticket';
+          }
+        });
     });
   }
 

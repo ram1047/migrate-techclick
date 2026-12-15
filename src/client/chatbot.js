@@ -42,26 +42,43 @@
     return WHATSAPP_BASE + encodeURIComponent(msg);
   }
 
+  // Crisp AI Robot + Sparkle SVG icon
+  var AI_BOT_ICON =
+    '<svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="4" y="8" width="16" height="11" rx="3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>' +
+    '<path d="M12 8V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none"/>' +
+    '<circle cx="9.2" cy="13.5" r="1.3" fill="currentColor" stroke="none"/>' +
+    '<circle cx="14.8" cy="13.5" r="1.3" fill="currentColor" stroke="none"/>' +
+    '<path d="M9.5 16.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<path d="M2 12v3M22 12v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M19.5 2.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor" stroke="none"/>' +
+    '</svg>';
+
   // Inject floating launcher & panel
   var root = document.createElement('div');
   root.id = 'tc-chatbot-root';
   root.className = 'no-print';
   root.innerHTML =
     '<button id="tc-chat-fab" class="tc-chat-fab" type="button" aria-label="Open TechClick AI Assistant" aria-expanded="false">' +
-    '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+    AI_BOT_ICON +
     '<span>Ask TechClick AI</span>' +
     '</button>' +
     '<aside id="tc-chat-panel" class="tc-chat-panel" aria-label="TechClick AI Configuration Assistant" hidden>' +
     '<div class="tc-chat-head">' +
+    '<div style="display:flex;align-items:center;gap:9px;">' +
+    '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:var(--accent-tint);color:var(--accent);border:1px solid var(--accent-border);">' + AI_BOT_ICON + '</span>' +
     '<div><strong>TechClick Migration AI</strong><div class="small" style="opacity:0.8;font-size:11.5px;">Firewall · Cloud · Courses · WhatsApp Expert</div></div>' +
+    '</div>' +
     '<button id="tc-chat-close" class="icon-btn" type="button" aria-label="Close chat" style="width:30px;height:30px;">&times;</button>' +
     '</div>' +
-    '<div class="tc-chat-notice">Auto-masks passwords/PSKs before sending. For production cutovers, route to our L3 desk on WhatsApp.</div>' +
+    '<div class="tc-chat-notice">Auto-masks passwords/PSKs before sending. For live cutover help, submit a support ticket or WhatsApp our L3 desk.</div>' +
     '<div id="tc-chat-msgs" class="tc-chat-msgs"></div>' +
     '<div class="tc-chat-chips">' +
     '<button type="button" class="tc-chip-btn" data-q="How do I map Cisco ASA static NAT to FortiGate VIP?">ASA &rarr; FortiGate NAT</button>' +
     '<button type="button" class="tc-chip-btn" data-q="How do I convert firewall rules to AWS Security Groups and Azure NSG?">Cloud SG / NSG</button>' +
     '<button type="button" class="tc-chip-btn" data-q="Which TechClick courses and labs help learn Palo Alto, FortiGate and SOC?">TechClick Courses</button>' +
+    '<a class="tc-chip-btn" href="/expert-migration/#support-form">Support Form</a>' +
     '<a class="tc-chip-btn tc-chip-wa" href="' + buildWaHref('') + '" target="_blank" rel="noopener">WhatsApp Expert ↗</a>' +
     '</div>' +
     '<form id="tc-chat-form" class="tc-chat-form">' +

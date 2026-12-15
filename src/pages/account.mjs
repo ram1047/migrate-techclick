@@ -56,7 +56,7 @@ export function buildLoginPage() {
     activeNav: '/login/',
     bodyHtml,
     noindex: true,
-    extraScripts: ['/assets/profile-ui.js?v=20261215b'],
+    extraScripts: ['/assets/profile-ui.js?v=20261215c'],
   });
 }
 
@@ -124,20 +124,35 @@ export function buildProfilePage() {
         </div>
 
         <div id="pf-admin-card" class="card" style="display:none;margin-bottom:20px;border-color:var(--accent-border);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <div>
-              <span class="chip chip-accent">Admin</span>
-              <strong style="margin-left:8px;">TechClick Knowledge Base Crawler</strong>
-              <p class="small muted" style="margin:4px 0 0;">Refresh indexed data from <code>migrate.techclick.in</code> and all TechClick portals for the AI chatbot.</p>
+              <span class="chip chip-accent">Admin Dashboard</span>
+              <strong style="margin-left:8px;">Support Tickets &amp; Knowledge Base</strong>
+              <p class="small muted" style="margin:4px 0 0;">Manage customer support submissions from <code>/expert-migration/#support-form</code> and refresh the TechClick AI knowledge crawler.</p>
             </div>
-            <button id="pf-crawl-btn" type="button" class="btn btn-primary btn-sm">Run Knowledge Crawl Now</button>
+            <div class="btn-row">
+              <button id="pf-refresh-support-btn" type="button" class="btn btn-secondary btn-sm">Refresh Tickets</button>
+              <button id="pf-crawl-btn" type="button" class="btn btn-primary btn-sm">Run Knowledge Crawl</button>
+            </div>
           </div>
-          <pre id="pf-crawl-out" class="code-viewer" style="display:none;margin-top:12px;max-height:220px;"></pre>
+          <pre id="pf-crawl-out" class="code-viewer" style="display:none;margin-bottom:14px;max-height:200px;"></pre>
+
+          <div id="admin-support">
+            <div id="pf-admin-support-stats" class="stat-grid" style="margin-bottom:12px;"></div>
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-secondary btn-sm" data-sup-filter="">All</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sup-filter="new">New</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sup-filter="in_progress">In Progress</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sup-filter="resolved">Resolved</button>
+            </div>
+            <div id="pf-admin-support-list"></div>
+          </div>
         </div>
 
         <div class="tabs" role="tablist">
           <button type="button" class="tab-btn active" data-pf-tab="conversions">Conversion History</button>
           <button type="button" class="tab-btn" data-pf-tab="chats">Chatbot History</button>
+          <button type="button" class="tab-btn" data-pf-tab="tickets">My Support Tickets</button>
           <button type="button" class="tab-btn" data-pf-tab="privacy">Delete My Data</button>
         </div>
 
@@ -147,6 +162,10 @@ export function buildProfilePage() {
 
         <div id="pf-tab-chats" class="tab-panel">
           <div id="pf-chat-list"></div>
+        </div>
+
+        <div id="pf-tab-tickets" class="tab-panel">
+          <div id="pf-ticket-list"></div>
         </div>
 
         <div id="pf-tab-privacy" class="tab-panel">
@@ -167,6 +186,6 @@ export function buildProfilePage() {
     activeNav: '/profile/',
     bodyHtml,
     noindex: true,
-    extraScripts: ['/assets/profile-ui.js?v=20261215b'],
+    extraScripts: ['/assets/profile-ui.js?v=20261215c'],
   });
 }

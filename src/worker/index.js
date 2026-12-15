@@ -7,7 +7,50 @@ import { crawlAllTechclickKnowledge, searchKnowledgeBase } from './crawler.js';
 const COOKIE_NAME = 'tc_sso';
 const SITE_TAG = 'migrate';
 const WHATSAPP_NUMBER = '919277229456';
+const SUPPORT_EMAIL = 'support@techclick.in';
+const OPS_BCC_EMAIL = 'ramdixit20@gmail.com';
 const ADMIN_EMAILS = new Set(['ramdixit20@gmail.com', 'dixitra20@gmail.com', 'techclick.techclick@gmail.com', 'support@techclick.in']);
+
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Send email strictly via TechClick company identity (Brevo) — never personal From
+async function sendBrevoEmail(env, { to, bcc, subject, html, text, tags }) {
+  if (!env.BREVO_API_KEY) return { sent: false, reason: 'brevo_key_missing' };
+  const payload = {
+    sender: { name: 'Techclick', email: 'noreply@techclick.in' },
+    replyTo: { name: 'Techclick Support', email: SUPPORT_EMAIL },
+    to: Array.isArray(to) ? to : [{ email: to }],
+    subject,
+    htmlContent: html,
+    textContent: text,
+    tags: tags || ['migrate-support'],
+  };
+  if (bcc && bcc.length) payload.bcc = bcc;
+
+  try {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        'api-key': env.BREVO_API_KEY,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      return { sent: false, reason: `brevo_${res.status}` };
+    }
+    return { sent: true };
+  } catch (e) {
+    return { sent: false, reason: e?.message || 'brevo_network_error' };
+  }
+}
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -120,6 +163,7 @@ async function handleApi(request, env, url, ctx) {
       service: 'migrate-techclick',
       sso: Boolean(env.AUTH_SESSIONS && env.DB),
       ai: Boolean(env.AI),
+      mail: Boolean(env.BREVO_API_KEY),
       kbChunks: kbCount,
     });
   }
@@ -188,6 +232,16 @@ async function handleApi(request, env, url, ctx) {
     )
       .bind(user.id)
       .all();
+    let tickets = [];
+    try {
+      const tRes = await env.DB.prepare(
+        `SELECT id, topic, source_vendor, target_vendor, message, status, created_at
+         FROM migrate_support_requests WHERE user_id = ? OR LOWER(email) = LOWER(?) ORDER BY created_at DESC LIMIT 25`
+      )
+        .bind(user.id, user.email)
+        .all();
+      tickets = tRes.results || [];
+    } catch {}
     return json({
       ok: true,
       conversions: (convs.results || []).map((r) => ({
@@ -198,6 +252,7 @@ async function handleApi(request, env, url, ctx) {
         ...r,
         citations: (() => { try { return JSON.parse(r.citations_json || '[]'); } catch { return []; } })(),
       })),
+      tickets,
     });
   }
 
@@ -375,7 +430,166 @@ async function handleApi(request, env, url, ctx) {
     });
   }
 
-  // 10. Manual crawl trigger (admin SSO or crawl secret)
+  // 10. Public Customer Support Request Submission (D1 + Brevo Email + Admin Dashboard)
+  if (path === '/api/support' && method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    const name = String(body.name || '').trim().slice(0, 100);
+    const email = String(body.email || '').trim().slice(0, 160);
+    const phone = String(body.phone || '').trim().slice(0, 40);
+    const org = String(body.org || '').trim().slice(0, 120);
+    const sourceVendor = String(body.source_vendor || '').trim().slice(0, 60);
+    const targetVendor = String(body.target_vendor || '').trim().slice(0, 60);
+    const topic = String(body.topic || 'Firewall Migration Support').trim().slice(0, 100);
+    const message = redactSecrets(String(body.message || '').trim().slice(0, 4000));
+    const pageUrl = String(body.page || '/').trim().slice(0, 200);
+
+    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 5) {
+      return json({ ok: false, error: 'Please provide your name, a valid email address, and details of your request.' }, 400);
+    }
+
+    const user = await getUser(env, request);
+    const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const ticketId = `MIG-${dateTag}-${rand}`;
+
+    await env.DB.prepare(
+      `INSERT INTO migrate_support_requests
+       (id, user_id, name, email, phone, org, source_vendor, target_vendor, topic, message, page_url, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')`
+    )
+      .bind(ticketId, user ? user.id : null, name, email, phone, org, sourceVendor, targetVendor, topic, message, pageUrl)
+      .run();
+
+    // 1) Alert TechClick Support Team (+ ops BCC mirror)
+    const adminHtml = `
+      <div style="font-family:Inter,Arial,sans-serif;max-width:620px;margin:0 auto;color:#0f172a;">
+        <div style="background:#0a1630;color:#f8fafc;padding:18px 22px;border-radius:10px 10px 0 0;">
+          <h2 style="margin:0;font-size:18px;">New Support Request · ${escHtml(ticketId)}</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#93c5fd;">TechClick Firewall Migration Studio (migrate.techclick.in)</p>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-top:none;padding:20px 22px;border-radius:0 0 10px 10px;">
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:6px 0;color:#64748b;width:140px;">Ticket ID</td><td><strong>${escHtml(ticketId)}</strong></td></tr>
+            <tr><td style="padding:6px 0;color:#64748b;">Customer</td><td>${escHtml(name)} (${escHtml(email)})</td></tr>
+            ${phone ? `<tr><td style="padding:6px 0;color:#64748b;">Phone / WhatsApp</td><td>${escHtml(phone)}</td></tr>` : ''}
+            ${org ? `<tr><td style="padding:6px 0;color:#64748b;">Organisation</td><td>${escHtml(org)}</td></tr>` : ''}
+            <tr><td style="padding:6px 0;color:#64748b;">Topic</td><td>${escHtml(topic)}</td></tr>
+            ${(sourceVendor || targetVendor) ? `<tr><td style="padding:6px 0;color:#64748b;">Platforms</td><td>${escHtml(sourceVendor || '-')} &rarr; ${escHtml(targetVendor || '-')}</td></tr>` : ''}
+            <tr><td style="padding:6px 0;color:#64748b;">Submitted From</td><td>https://migrate.techclick.in${escHtml(pageUrl)}</td></tr>
+          </table>
+          <div style="margin-top:14px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;white-space:pre-wrap;font-size:14px;">${escHtml(message)}</div>
+          <p style="margin-top:16px;font-size:13px;">
+            <a href="https://migrate.techclick.in/profile/#admin-support" style="background:#1a56db;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600;">Open Admin Dashboard &rarr;</a>
+          </p>
+        </div>
+      </div>`;
+
+    const adminText = [
+      `New Support Request: ${ticketId}`,
+      `Customer: ${name} <${email}>`,
+      phone ? `Phone/WhatsApp: ${phone}` : '',
+      org ? `Organisation: ${org}` : '',
+      `Topic: ${topic}`,
+      (sourceVendor || targetVendor) ? `Platforms: ${sourceVendor || '-'} -> ${targetVendor || '-'}` : '',
+      `Page: https://migrate.techclick.in${pageUrl}`,
+      '',
+      message,
+      '',
+      'Admin Dashboard: https://migrate.techclick.in/profile/#admin-support',
+    ].filter(Boolean).join('\n');
+
+    const adminMail = await sendBrevoEmail(env, {
+      to: [{ email: SUPPORT_EMAIL, name: 'TechClick Support Desk' }],
+      bcc: [{ email: OPS_BCC_EMAIL }],
+      subject: `[Migrate Support ${ticketId}] ${topic} — ${name}`,
+      html: adminHtml,
+      text: adminText,
+      tags: ['migrate-support-admin'],
+    });
+
+    // 2) Confirmation email to customer from TechClick company identity
+    const custHtml = `
+      <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;">
+        <div style="background:#0a1630;color:#f8fafc;padding:18px 22px;border-radius:10px 10px 0 0;">
+          <h2 style="margin:0;font-size:18px;">We received your support request (${escHtml(ticketId)})</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#93c5fd;">TechClick Firewall Migration Studio</p>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-top:none;padding:20px 22px;border-radius:0 0 10px 10px;font-size:14px;line-height:1.6;">
+          <p>Hi ${escHtml(name)},</p>
+          <p>Thank you for contacting <strong>TechClick Team</strong>. Your request has been logged under ticket <strong>${escHtml(ticketId)}</strong> and routed to our network security engineers.</p>
+          <p><strong>Topic:</strong> ${escHtml(topic)}<br>${(sourceVendor || targetVendor) ? `<strong>Platforms:</strong> ${escHtml(sourceVendor || '-')} &rarr; ${escHtml(targetVendor || '-')}<br>` : ''}</p>
+          <p>For urgent production cutovers or live assistance, reply to this email or message us directly on WhatsApp at <a href="https://wa.me/${WHATSAPP_NUMBER}">+91 92772 29456</a> with your ticket ID <strong>${escHtml(ticketId)}</strong>.</p>
+          <p style="margin-top:18px;color:#64748b;font-size:12.5px;">— TechClick Team · support@techclick.in · https://migrate.techclick.in</p>
+        </div>
+      </div>`;
+
+    await sendBrevoEmail(env, {
+      to: [{ email, name }],
+      subject: `TechClick Support Ticket Received (${ticketId})`,
+      html: custHtml,
+      text: `Hi ${name},\n\nWe received your support request (${ticketId}) for ${topic}. Our network security engineers will get back to you shortly.\n\nFor urgent help, WhatsApp +91 92772 29456 with Ticket ID ${ticketId}.\n\n— TechClick Team (support@techclick.in)`,
+      tags: ['migrate-support-customer'],
+    });
+
+    if (adminMail.sent) {
+      await env.DB.prepare('UPDATE migrate_support_requests SET email_sent = 1 WHERE id = ?').bind(ticketId).run();
+    }
+
+    return json({
+      ok: true,
+      ticketId,
+      emailSent: adminMail.sent,
+      whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi TechClick Support, following up on Ticket ${ticketId} (${topic}).`)}`,
+    });
+  }
+
+  // 11. Admin Support Dashboard APIs (list, update status/notes, delete)
+  if (path === '/api/admin/support' && method === 'GET') {
+    const user = await getUser(env, request);
+    if (!user || !ADMIN_EMAILS.has(String(user.email || '').toLowerCase())) {
+      return json({ error: 'Admin authorization required' }, 403);
+    }
+    const statusFilter = url.searchParams.get('status') || '';
+    const rows = statusFilter && ['new', 'in_progress', 'resolved'].includes(statusFilter)
+      ? await env.DB.prepare('SELECT * FROM migrate_support_requests WHERE status = ? ORDER BY created_at DESC LIMIT 100').bind(statusFilter).all()
+      : await env.DB.prepare('SELECT * FROM migrate_support_requests ORDER BY created_at DESC LIMIT 100').all();
+    const countsRes = await env.DB.prepare('SELECT status, COUNT(*) AS cnt FROM migrate_support_requests GROUP BY status').all();
+    const counts = { new: 0, in_progress: 0, resolved: 0, total: 0 };
+    for (const c of countsRes.results || []) {
+      counts[c.status] = c.cnt;
+      counts.total += c.cnt;
+    }
+    return json({ ok: true, requests: rows.results || [], counts });
+  }
+
+  if (path.startsWith('/api/admin/support/') && method === 'PATCH') {
+    const user = await getUser(env, request);
+    if (!user || !ADMIN_EMAILS.has(String(user.email || '').toLowerCase())) {
+      return json({ error: 'Admin authorization required' }, 403);
+    }
+    const id = path.replace('/api/admin/support/', '').trim();
+    const body = await request.json().catch(() => ({}));
+    const status = ['new', 'in_progress', 'resolved'].includes(body.status) ? body.status : 'new';
+    const notes = String(body.admin_notes || '').slice(0, 2000);
+    await env.DB.prepare(
+      `UPDATE migrate_support_requests SET status = ?, admin_notes = ?, updated_at = datetime('now') WHERE id = ?`
+    )
+      .bind(status, notes, id)
+      .run();
+    return json({ ok: true, id, status });
+  }
+
+  if (path.startsWith('/api/admin/support/') && method === 'DELETE') {
+    const user = await getUser(env, request);
+    if (!user || !ADMIN_EMAILS.has(String(user.email || '').toLowerCase())) {
+      return json({ error: 'Admin authorization required' }, 403);
+    }
+    const id = path.replace('/api/admin/support/', '').trim();
+    const res = await env.DB.prepare('DELETE FROM migrate_support_requests WHERE id = ?').bind(id).run();
+    return json({ ok: true, deleted: res.meta?.changes || 0 });
+  }
+
+  // 12. Manual crawl trigger (admin SSO or crawl secret)
   if (path === '/api/admin/crawl' && method === 'POST') {
     const user = await getUser(env, request);
     const isAdmin = user && ADMIN_EMAILS.has(String(user.email || '').toLowerCase());

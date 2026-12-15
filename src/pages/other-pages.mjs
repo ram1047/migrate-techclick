@@ -46,45 +46,67 @@ export function buildExpertMigrationPage() {
       </div>
 
       <div class="grid-2">
-        <div class="card">
-          <h2>Request a Written Migration Scope</h2>
-          <p class="small muted">Submitting opens a pre-filled WhatsApp message directly to our L3 engineering desk — no form data is stored on any server.</p>
+        <div class="card" id="support-form">
+          <span class="chip chip-ok" style="margin-bottom:8px;">Ticket + Email + Admin Desk</span>
+          <h2>Submit Support / Migration Request</h2>
+          <p class="small muted">Submit your request below. You will receive an instant ticket confirmation email from <strong>TechClick Support</strong>, and our L3 engineers are notified immediately.</p>
+          <div id="support-form-status" class="callout" style="display:none;" role="status"></div>
           <form id="expert-enquiry-form">
-            <div style="margin-bottom:12px;">
-              <label class="field-label" for="ex-org">Organisation / Team</label>
-              <input id="ex-org" name="org" type="text" required placeholder="Company name">
+            <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+              <div>
+                <label class="field-label" for="ex-name">Your Name *</label>
+                <input id="ex-name" name="name" type="text" required placeholder="Full name">
+              </div>
+              <div>
+                <label class="field-label" for="ex-email">Email Address *</label>
+                <input id="ex-email" name="email" type="email" required placeholder="you@company.com">
+              </div>
             </div>
             <div class="grid-2" style="gap:10px;margin-bottom:12px;">
               <div>
-                <label class="field-label" for="ex-src">Source Firewall</label>
+                <label class="field-label" for="ex-phone">Phone / WhatsApp</label>
+                <input id="ex-phone" name="phone" type="tel" placeholder="+91 98XXXXXXXX">
+              </div>
+              <div>
+                <label class="field-label" for="ex-org">Organisation / Team</label>
+                <input id="ex-org" name="org" type="text" placeholder="Company or team name">
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+              <div>
+                <label class="field-label" for="ex-src">Source Firewall / Cloud</label>
                 <select id="ex-src" name="source">
                   ${SOURCES.map((s) => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}
+                  <option value="AWS / Azure / GCP / OCI">AWS / Azure / GCP / OCI</option>
+                  <option value="Other / General">Other / General</option>
                 </select>
               </div>
               <div>
-                <label class="field-label" for="ex-tgt">Target Firewall</label>
+                <label class="field-label" for="ex-tgt">Target Firewall / Cloud</label>
                 <select id="ex-tgt" name="target">
                   ${TARGETS.map((t) => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}
+                  <option value="AWS / Azure / GCP / OCI">AWS / Azure / GCP / OCI</option>
+                  <option value="Other / General">Other / General</option>
                 </select>
               </div>
             </div>
-            <div class="grid-2" style="gap:10px;margin-bottom:12px;">
-              <div>
-                <label class="field-label" for="ex-scale">Approx. Rule Count</label>
-                <input id="ex-scale" name="scale" type="text" placeholder="e.g., 250 rules, 12 VPNs">
-              </div>
-              <div>
-                <label class="field-label" for="ex-time">Target Cutover Window</label>
-                <input id="ex-time" name="timeline" type="text" placeholder="e.g., Next 2 weeks / Weekend">
-              </div>
+            <div style="margin-bottom:12px;">
+              <label class="field-label" for="ex-topic">Request Type</label>
+              <select id="ex-topic" name="topic">
+                <option value="Firewall Migration Support">Firewall Migration / Config Review</option>
+                <option value="Cloud SG / NSG Migration">Cloud SG / NSG / Terraform Help</option>
+                <option value="Production Cutover & HA Staging">Production Cutover &amp; HA Staging</option>
+                <option value="Student Lab / Training Query">Student Lab / Course Guidance</option>
+                <option value="Converter Bug or Feature Request">Converter Bug or Feature Request</option>
+              </select>
             </div>
             <div style="margin-bottom:14px;">
-              <label class="field-label" for="ex-notes">Additional Notes (HA, BGP, Remote VPN, Cloud)</label>
-              <textarea id="ex-notes" name="notes" rows="3" placeholder="Share HA mode, dynamic routing, or compliance needs..."></textarea>
+              <label class="field-label" for="ex-notes">Describe Your Requirement / Issue *</label>
+              <textarea id="ex-notes" name="notes" rows="4" required placeholder="Share rule count, NAT/VPN/BGP details, or the issue you need help with (do not paste raw passwords/PSKs)..."></textarea>
             </div>
             <div class="btn-row">
-              <button type="submit" class="btn btn-primary">Send Scope via WhatsApp</button>
-              <a class="btn btn-secondary" href="${esc(mailtoUrl())}">Email ${esc(SITE.contact.email)}</a>
+              <button id="ex-submit-btn" type="submit" class="btn btn-primary">Submit Support Ticket</button>
+              <a class="btn btn-secondary" href="${esc(whatsappUrl('Hi TechClick Firewall Migration Desk, I need expert help.'))}" target="_blank" rel="noopener">WhatsApp L3 Desk ↗</a>
             </div>
           </form>
         </div>
