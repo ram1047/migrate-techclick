@@ -72,6 +72,67 @@ export function buildHomePage() {
           </form>
         </div>
       </div>
+
+      <div class="hero-visual-banner">
+        <img src="/img/home-firewall-topology.webp" alt="Enterprise HA firewall appliances, fiber-optic switches, and cloud security gateway topology" width="1280" height="720" fetchpriority="high">
+        <div class="hero-visual-overlay">
+          <div>
+            <strong style="font-size:15px;">Enterprise On-Prem NGFW to Cloud &amp; Multi-Vendor Migration Engine</strong>
+            <div class="small">Convert HA firewalls, NAT/VIPs, security policies, and cloud security groups with automatic secret masking.</div>
+          </div>
+          <div class="btn-row">
+            <span class="chip chip-ok">9 Firewall Sources</span>
+            <span class="chip chip-accent">7 CLI Targets · 5 Cloud IaC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Built for Real Network &amp; Security Teams</span>
+        <h2>From Data Center Racks to Multi-Cloud &amp; L3 Cutovers</h2>
+        <p class="muted">Designed by practising network security engineers for real production migrations, student labs, and zero-downtime change windows.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card card-hover photo-card">
+          <div class="photo-card-media">
+            <img src="/img/home-network-engineer.webp" alt="Network security engineer standing beside enterprise firewall and switch racks" loading="lazy" width="640" height="400">
+          </div>
+          <div class="photo-card-body">
+            <span class="chip chip-accent" style="align-self:flex-start;margin-bottom:8px;">On-Prem Firewall Refresh</span>
+            <h3>Legacy ASA &amp; Check Point to NGFW</h3>
+            <p class="small muted" style="flex:1;">Translate ACLs, object-groups, VIPs, and static routes to FortiGate, Palo Alto PAN-OS, Juniper SRX, or pfSense in seconds.</p>
+            <a class="small" href="/converter/" style="font-weight:600;">Open Firewall Converter &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card card-hover photo-card">
+          <div class="photo-card-media">
+            <img src="/img/home-cloud-engineer.webp" alt="Cloud security engineer reviewing cloud firewall and security group topology" loading="lazy" width="640" height="400">
+          </div>
+          <div class="photo-card-body">
+            <span class="chip chip-accent" style="align-self:flex-start;margin-bottom:8px;">Cloud IaC &amp; Landing Zones</span>
+            <h3>On-Prem Rules to AWS, Azure, GCP &amp; OCI</h3>
+            <p class="small muted" style="flex:1;">Generate Terraform, Bicep, and Suricata rule groups with automatic cloud quota checks and L7 redesign callouts.</p>
+            <a class="small" href="/cloud-converter/" style="font-weight:600;">Open Cloud Converter &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card card-hover photo-card">
+          <div class="photo-card-media">
+            <img src="/img/home-security-architect.webp" alt="Senior cybersecurity architect reviewing layered defense and HA cutover plans" loading="lazy" width="640" height="400">
+          </div>
+          <div class="photo-card-body">
+            <span class="chip chip-ok" style="align-self:flex-start;margin-bottom:8px;">L3 Expert-Assisted Cutover</span>
+            <h3>Lab Validation, HA Staging &amp; Rollback</h3>
+            <p class="small muted" style="flex:1;">Need hands-on help with BGP, Twice-NAT, IPSec VPNs, or weekend cutovers? Submit a ticket or connect on WhatsApp.</p>
+            <a class="small" href="/expert-migration/#support-form" style="font-weight:600;">Request L3 Support &rarr;</a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
