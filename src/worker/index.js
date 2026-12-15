@@ -104,7 +104,7 @@ function detectExpertIntent(text) {
   return /\b(whatsapp|expert|engineer|consultant|call|hire|quote|price|pricing|cutover|production|downtime|ha failover|bgp|ospf|twice[- ]?nat|support|human|talk to|live help|enroll|course fee|batch)\b/.test(s);
 }
 
-async function handleApi(request, env, url) {
+async function handleApi(request, env, url, ctx) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
@@ -273,6 +273,15 @@ async function handleApi(request, env, url) {
     const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
 
     const chunks = await searchKnowledgeBase(env, safeMsg, 6);
+    // If KB only has the initial 5 seed chunks, trigger a full cross-TechClick crawl in the background
+    if (ctx && env.DB) {
+      try {
+        const cnt = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM migrate_kb_chunks').first();
+        if (!cnt || cnt.cnt <= 5) {
+          ctx.waitUntil(crawlAllTechclickKnowledge(env));
+        }
+      } catch {}
+    }
     const contextBlock = chunks
       .map((c, i) => `[${i + 1}] (${c.source_site}) ${c.title}\nURL: ${c.url}\n${c.content.slice(0, 900)}`)
       .join('\n\n');
@@ -310,15 +319,19 @@ async function handleApi(request, env, url) {
 
     let reply = '';
     if (env.AI) {
-      try {
-        const aiResp = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
-          messages,
-          max_tokens: 650,
-          temperature: 0.3,
-        });
-        reply = (aiResp?.response || aiResp?.result?.response || '').trim();
-      } catch (e) {
-        reply = '';
+      for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast']) {
+        try {
+          const aiResp = await env.AI.run(model, {
+            messages,
+            max_tokens: 650,
+            temperature: 0.3,
+          });
+          const txt = (aiResp?.response || aiResp?.result?.response || aiResp?.choices?.[0]?.message?.content || '').trim();
+          if (txt) {
+            reply = txt;
+            break;
+          }
+        } catch {}
       }
     }
 
@@ -382,7 +395,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
-      return handleApi(request, env, url);
+      return handleApi(request, env, url, ctx);
     }
     return env.ASSETS.fetch(request);
   },
