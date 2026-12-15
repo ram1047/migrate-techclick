@@ -30,16 +30,52 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  // Handle /login/ page auto-detect
+  // Handle /login/ page: safe ?next= propagation + auto-detect active session
   var loginAlready = $('login-already-box');
   if (loginAlready) {
+    var defaultNext = window.location.origin + '/profile/';
+    var safeNext = defaultNext;
+    try {
+      var qs = new URLSearchParams(window.location.search);
+      var rawNext = (qs.get('next') || '').trim();
+      if (rawNext) {
+        if (rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+          safeNext = window.location.origin + rawNext;
+        } else {
+          var parsed = new URL(rawNext);
+          if (parsed.origin === window.location.origin) {
+            safeNext = parsed.href;
+          }
+        }
+      }
+    } catch (_) {}
+
+    var encNext = encodeURIComponent(safeNext);
+    var ssoBtn = $('sso-login-btn');
+    var signupBtn = $('sso-signup-btn');
+    var googleBtn = $('sso-google-btn');
+    var msBtn = $('sso-microsoft-btn');
+    if (ssoBtn) ssoBtn.href = 'https://auth.techclick.in/login?next=' + encNext;
+    if (signupBtn) signupBtn.href = 'https://auth.techclick.in/login?next=' + encNext;
+    if (googleBtn) googleBtn.href = 'https://auth.techclick.in/api/login/google/start?next=' + encNext;
+    if (msBtn) msBtn.href = 'https://auth.techclick.in/api/login/microsoft/start?next=' + encNext;
+
     fetch('/api/me', { credentials: 'include' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.authenticated && d.user) {
+          var guestPanel = $('login-guest-panel');
+          if (guestPanel) guestPanel.style.display = 'none';
+          var logoutUrl = 'https://auth.techclick.in/logout?next=' + encodeURIComponent(window.location.origin + '/login/');
           loginAlready.innerHTML =
-            '<strong>Already signed in as ' + esc(d.user.name) + ' (' + esc(d.user.email) + ').</strong> ' +
-            '<a href="/profile/" style="text-decoration:underline;margin-left:6px;">Open My Profile &amp; History &rarr;</a>';
+            '<span class="chip chip-ok" style="margin-bottom:10px;">Active TechClick Session</span>' +
+            '<h2 class="auth-card-title" style="margin-bottom:4px;">Welcome back, ' + esc(d.user.name) + '</h2>' +
+            '<p class="auth-card-sub" style="margin-bottom:18px;">Signed in as <strong>' + esc(d.user.email) + '</strong></p>' +
+            '<div class="auth-oauth-stack">' +
+            '<a class="auth-btn auth-btn-primary" href="/profile/">Open My Profile &amp; History &rarr;</a>' +
+            '<a class="auth-btn auth-btn-secondary" href="/converter/">Open Firewall Converter</a>' +
+            '<a class="auth-btn auth-btn-ghost" href="' + esc(logoutUrl) + '">Sign out of TechClick</a>' +
+            '</div>';
           loginAlready.style.display = 'block';
         }
       })

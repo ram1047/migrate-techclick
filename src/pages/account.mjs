@@ -2,48 +2,110 @@
 import { SITE } from '../data/site.mjs';
 import { renderPage, esc } from '../components/layout.mjs';
 
-const LOGIN_SSO_URL = `https://auth.techclick.in/login?next=${encodeURIComponent(SITE.baseUrl + '/profile/')}`;
-const SIGNUP_SSO_URL = `https://auth.techclick.in/signup?next=${encodeURIComponent(SITE.baseUrl + '/profile/')}`;
+const DEFAULT_NEXT = `${SITE.baseUrl}/profile/`;
+const LOGIN_SSO_URL = `https://auth.techclick.in/login?next=${encodeURIComponent(DEFAULT_NEXT)}`;
+const GOOGLE_SSO_URL = `https://auth.techclick.in/api/login/google/start?next=${encodeURIComponent(DEFAULT_NEXT)}`;
+const MICROSOFT_SSO_URL = `https://auth.techclick.in/api/login/microsoft/start?next=${encodeURIComponent(DEFAULT_NEXT)}`;
+const LOGOUT_SSO_URL = `https://auth.techclick.in/logout?next=${encodeURIComponent(SITE.baseUrl + '/')}`;
 
 export function buildLoginPage() {
   const bodyHtml = `
-  <section class="section inner-hero-bg" style="padding:36px 0;">
-    <div class="wrap" style="max-width:860px;">
-      <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Login</span></nav>
-      <span class="eyebrow">TechClick Single Sign-On (SSO) · Optional</span>
-      <h1>Sign In to Track &amp; Manage Your Migration History</h1>
-      <div class="answer-first" style="margin-bottom:0;">
-        <strong>Privacy First:</strong> Login is completely optional. You can use the Firewall &amp; Cloud converters anonymously with zero uploads. Sign in only if you want to save <strong>secret-masked</strong> conversion drafts, review chatbot Q&amp;A history across devices, or manage and delete your saved data anytime.
-      </div>
-    </div>
-  </section>
+  <section class="auth-section">
+    <div class="wrap auth-shell">
+      <div class="auth-info">
+        <span class="eyebrow">TechClick Single Sign-On · Optional</span>
+        <h1 class="auth-heading">One TechClick account.<br><span>Zero raw config uploads.</span></h1>
+        <p class="auth-sub">Login is 100% optional. Use the Firewall &amp; Cloud converters anonymously anytime, or sign in to sync <strong>secret-masked</strong> drafts, AI chat history, and L3 migration tickets across devices.</p>
 
-  <section class="section">
-    <div class="wrap" style="max-width:860px;">
-      <div id="login-already-box" class="callout callout-ok" style="display:none;margin-bottom:18px;"></div>
+        <ul class="auth-benefits">
+          <li>
+            <span class="auth-benefit-ico" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div>
+              <strong>100% Browser-Side Parsing</strong>
+              <span>Unmasked source configs stay inside your browser Web Worker and never touch our servers.</span>
+            </div>
+          </li>
+          <li>
+            <span class="auth-benefit-ico" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div>
+              <strong>Automatic Secret Redaction</strong>
+              <span>PSKs, passwords, SNMP communities, RADIUS/TACACS keys &amp; PEM blocks are stripped before saving.</span>
+            </div>
+          </li>
+          <li>
+            <span class="auth-benefit-ico" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <div>
+              <strong>Cross-Device History &amp; Support</strong>
+              <span>Resume saved masked drafts, view AI chatbot Q&amp;As, and track your support tickets in <a href="/profile/">My Profile</a>.</span>
+            </div>
+          </li>
+          <li>
+            <span class="auth-benefit-ico" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </span>
+            <div>
+              <strong>Opt-In Toggle &amp; 1-Click Wipe</strong>
+              <span>Pause history saving anytime or permanently erase 100% of your records with one click.</span>
+            </div>
+          </li>
+        </ul>
 
-      <div class="grid-2" style="gap:20px;">
-        <div class="card">
-          <span class="chip chip-accent" style="margin-bottom:10px;">One TechClick Account</span>
-          <h2>Sign In with TechClick SSO</h2>
-          <p class="small muted">Use your existing TechClick account (Google or Email OTP) — the same login used on <code>ai.techclick.in</code>, <code>simulator.techclick.in</code>, and <code>exam.techclick.in</code>.</p>
-          <div class="btn-row" style="margin-top:16px;">
-            <a id="sso-login-btn" class="btn btn-primary" href="${esc(LOGIN_SSO_URL)}">Continue to TechClick Login &rarr;</a>
-            <a class="btn btn-secondary" href="${esc(SIGNUP_SSO_URL)}">Create Free Account</a>
+        <div class="auth-ecosystem">
+          <span class="small muted">Works across TechClick:</span>
+          <div class="auth-eco-chips">
+            <span class="chip">ai.techclick.in</span>
+            <span class="chip">simulator.techclick.in</span>
+            <span class="chip">exam.techclick.in</span>
+            <span class="chip">soc.techclick.in</span>
           </div>
-          <hr class="section-divider">
-          <p class="small muted" style="margin:0;">Prefer 100% offline/anonymous mode? <a href="/converter/">Open Firewall Converter without login &rarr;</a></p>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card-brand">
+          <span class="brand-logo-wrap"><img src="${SITE.logoPath}" alt="${esc(SITE.logoAlt)}" width="110" height="36"></span>
+          <span class="chip chip-accent">Single Sign-On</span>
         </div>
 
-        <div class="card">
-          <span class="chip chip-ok" style="margin-bottom:10px;">Full Data Control</span>
-          <h2>What Gets Saved &amp; How You Delete It</h2>
-          <ul class="small muted" style="padding-left:18px;margin:0;line-height:1.7;">
-            <li><strong>Automatic Secret Redaction:</strong> PSKs, passwords, SNMP communities, RADIUS/TACACS keys, and PEM keys are stripped in your browser <em>before</em> anything is saved.</li>
-            <li><strong>Opt-In History Toggle:</strong> Pause or resume saving conversion &amp; chatbot history anytime from your <a href="/profile/">Profile</a>.</li>
-            <li><strong>1-Click Delete:</strong> Delete individual conversions/chats or wipe 100% of your stored records immediately via <strong>Delete All My Data</strong>.</li>
-            <li><strong>Zero Raw Config Storage:</strong> Unmasked source configs never leave your browser Web Worker.</li>
-          </ul>
+        <div id="login-already-box" class="auth-signed-in" style="display:none;" role="status"></div>
+
+        <div id="login-guest-panel">
+          <h2 class="auth-card-title">Sign in to Migration Studio</h2>
+          <p class="auth-card-sub">Sign in with Email OTP, 2FA, Google, or Microsoft using your TechClick account.</p>
+
+          <a id="sso-login-btn" class="auth-btn auth-btn-primary" href="${esc(LOGIN_SSO_URL)}">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Continue with TechClick SSO</span>
+          </a>
+
+          <div class="auth-divider" role="separator"><span>or continue with</span></div>
+
+          <div class="auth-oauth-stack">
+            <a id="sso-google-btn" class="auth-btn auth-btn-google" href="${esc(GOOGLE_SSO_URL)}">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.17-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.61z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.91-2.26c-.8.54-1.83.86-3.05.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.59.1-1.17.29-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+              <span>Sign in with Google</span>
+            </a>
+
+            <a id="sso-microsoft-btn" class="auth-btn auth-btn-microsoft" href="${esc(MICROSOFT_SSO_URL)}">
+              <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+              <span>Sign in with Microsoft</span>
+            </a>
+          </div>
+
+          <p class="auth-signup-note">
+            New to TechClick? <a id="sso-signup-btn" href="${esc(LOGIN_SSO_URL)}">Create a free account &rarr;</a>
+          </p>
+        </div>
+
+        <div class="auth-card-foot">
+          <span>Prefer anonymous mode?</span>
+          <a href="/converter/">Open Converter without login &rarr;</a>
         </div>
       </div>
     </div>
@@ -51,12 +113,12 @@ export function buildLoginPage() {
 
   return renderPage({
     title: 'Login | TechClick Firewall Migration Studio',
-    description: 'Sign in with TechClick SSO to track secret-masked firewall conversion history, chatbot Q&As, and manage or delete your data anytime.',
+    description: 'Sign in with TechClick SSO, Google, or Microsoft to manage secret-masked firewall conversions, AI Q&As, and data deletion controls.',
     canonicalPath: '/login/',
     activeNav: '/login/',
     bodyHtml,
     noindex: true,
-    extraScripts: ['/assets/profile-ui.js?v=20261215c'],
+    extraScripts: ['/assets/profile-ui.js?v=20261215e'],
   });
 }
 
@@ -89,7 +151,7 @@ export function buildProfilePage() {
         <p class="muted">Sign in with your TechClick account to view your conversion history, chatbot history, and data deletion controls.</p>
         <div class="btn-row">
           <a class="btn btn-primary" href="${esc(LOGIN_SSO_URL)}">Sign In with TechClick SSO</a>
-          <a class="btn btn-secondary" href="${esc(SIGNUP_SSO_URL)}">Create Free Account</a>
+          <a class="btn btn-secondary" href="${esc(GOOGLE_SSO_URL)}">Sign In with Google</a>
           <a class="btn btn-secondary" href="/converter/">Use Converter Anonymously</a>
         </div>
       </div>
@@ -186,6 +248,6 @@ export function buildProfilePage() {
     activeNav: '/profile/',
     bodyHtml,
     noindex: true,
-    extraScripts: ['/assets/profile-ui.js?v=20261215c'],
+    extraScripts: ['/assets/profile-ui.js?v=20261215e'],
   });
 }

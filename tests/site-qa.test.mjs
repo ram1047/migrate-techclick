@@ -77,3 +77,13 @@ test('sitemap.xml, robots.txt, llms.txt, llms-full.txt, 18 guide PDFs & 33 acade
   const acadPdfs = fs.readdirSync(path.join(DIST, 'academy-pdf')).filter((f) => f.endsWith('.pdf'));
   assert.equal(acadPdfs.length, 33, `Expected 33 academy cheatsheet PDFs, found ${acadPdfs.length}`);
 });
+
+test('Login & Profile pages use valid auth.techclick.in SSO/OAuth endpoints with zero /signup 404 links', () => {
+  const loginHtml = fs.readFileSync(path.join(DIST, 'login', 'index.html'), 'utf8');
+  const profileHtml = fs.readFileSync(path.join(DIST, 'profile', 'index.html'), 'utf8');
+  assert.ok(!loginHtml.includes('auth.techclick.in/signup'), '/login/ must not link to 404 auth.techclick.in/signup');
+  assert.ok(!profileHtml.includes('auth.techclick.in/signup'), '/profile/ must not link to 404 auth.techclick.in/signup');
+  assert.ok(loginHtml.includes('https://auth.techclick.in/login?next='), '/login/ missing TechClick SSO link');
+  assert.ok(loginHtml.includes('https://auth.techclick.in/api/login/google/start?next='), '/login/ missing Google OAuth link');
+  assert.ok(loginHtml.includes('https://auth.techclick.in/api/login/microsoft/start?next='), '/login/ missing Microsoft OAuth link');
+});
