@@ -20,6 +20,7 @@ import {
   buildBlogPostPage,
   buildNotFoundPage,
 } from '../src/pages/other-pages.mjs';
+import { buildLoginPage, buildProfilePage } from '../src/pages/account.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -57,6 +58,8 @@ fs.copyFileSync(path.join(ROOT, 'src', 'client', 'converter-ui.js'), path.join(a
 fs.copyFileSync(path.join(ROOT, 'src', 'client', 'cloud-converter-ui.js'), path.join(assetsDir, 'cloud-converter-ui.js'));
 fs.copyFileSync(path.join(ROOT, 'src', 'client', 'network-hero-bg.js'), path.join(assetsDir, 'network-hero-bg.js'));
 fs.copyFileSync(path.join(ROOT, 'src', 'client', 'quiz.js'), path.join(assetsDir, 'quiz.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'profile-ui.js'), path.join(assetsDir, 'profile-ui.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'client', 'chatbot.js'), path.join(assetsDir, 'chatbot.js'));
 copyDir(path.join(ROOT, 'src', 'engine'), path.join(assetsDir, 'engine'));
 
 // 3. Build all HTML routes
@@ -85,6 +88,8 @@ register('/blog/', buildBlogIndexPage());
 for (const post of BLOG_POSTS) {
   register(`/blog/${post.slug}/`, buildBlogPostPage(post));
 }
+register('/login/', buildLoginPage(), false);
+register('/profile/', buildProfilePage(), false);
 register('/404.html', buildNotFoundPage(), false);
 
 // 4. Generate SEO-ready sitemap.xml (with priority & changefreq + checklist PDFs), robots.txt, IndexNow key, and llms.txt

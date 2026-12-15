@@ -54,4 +54,23 @@
       window.open('https://wa.me/919277229456?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     });
   }
+
+  // Hydrate header Login / Profile button from TechClick SSO session
+  var authSlot = document.getElementById('tc-auth-slot');
+  if (authSlot) {
+    fetch('/api/me', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && data.authenticated && data.user) {
+          var label = String(data.user.name || 'Profile').split(' ')[0].slice(0, 14);
+          authSlot.innerHTML = '';
+          var a = document.createElement('a');
+          a.className = 'btn btn-primary btn-sm';
+          a.href = '/profile/';
+          a.textContent = label + ' · Profile';
+          authSlot.appendChild(a);
+        }
+      })
+      .catch(function () {});
+  }
 })();

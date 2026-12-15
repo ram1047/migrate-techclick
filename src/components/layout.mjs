@@ -52,7 +52,7 @@ export function renderPage({
   const schemas = [orgJsonLd(), ...jsonLd];
 
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,8 +74,8 @@ export function renderPage({
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261215">
-  <script src="/assets/theme-init.js?v=20261215"></script>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261215b">
+  <script src="/assets/theme-init.js?v=20261215b"></script>
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n  ')}
 </head>
 <body>
@@ -105,6 +105,9 @@ export function renderPage({
       </nav>
 
       <div class="app-bar-right">
+        <div id="tc-auth-slot" class="auth-slot">
+          <a class="btn btn-secondary btn-sm" href="/login/">Login</a>
+        </div>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle light/dark theme">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
         </button>
@@ -118,6 +121,7 @@ export function renderPage({
     </div>
     <div id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
       ${SITE.nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join('\n      ')}
+      <a href="/login/">Login / My Profile</a>
     </div>
   </header>
 
@@ -181,7 +185,8 @@ export function renderPage({
     </div>
   </footer>
 
-  <script src="/assets/app.js" defer></script>
+  <script src="/assets/app.js?v=20261215b" defer></script>
+  <script src="/assets/chatbot.js?v=20261215b" defer></script>
   ${extraScripts.map((s) => `<script src="${esc(s)}" defer></script>`).join('\n  ')}
 </body>
 </html>`;

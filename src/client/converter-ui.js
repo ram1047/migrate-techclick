@@ -321,6 +321,20 @@
       });
       renderResults(res);
       setStatus(`Conversion complete (${res.stats.coveragePct}% automated coverage). ${res.maskSummary.totalMasked} secret(s) masked. Review lab validation checklist before production.`, 'ok');
+      // Opt-in masked history sync for logged-in TechClick SSO users (raw secrets already redacted in Worker)
+      fetch('/api/history/conversion', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'firewall',
+          source_vendor: res.meta?.sourceVendor || elSource.value,
+          target_vendor: res.meta?.targetVendor || elTarget.value,
+          title: `${res.meta?.sourceVendor || elSource.value} → ${res.meta?.targetVendor || elTarget.value}`,
+          stats: res.stats || {},
+          masked_output: res.output || '',
+        }),
+      }).catch(() => {});
     } catch (err) {
       setStatus(err.message, 'err');
     }

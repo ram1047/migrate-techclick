@@ -103,6 +103,20 @@
         : '<li class="muted">Rule count fits within default cloud quotas.</li>';
       $('cc-lz-advice').textContent = res.landingZoneAdvice;
       setStatus(`Converted ${res.meta.sourceVendor} -> ${res.meta.cloudTarget} locally in browser. ${res.maskSummary.totalMasked} secret(s) masked.`, 'callout-ok');
+      // Opt-in masked history sync for logged-in TechClick SSO users
+      fetch('/api/history/conversion', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'cloud',
+          source_vendor: res.meta?.sourceVendor || (elSrc ? elSrc.value : 'auto'),
+          target_vendor: res.meta?.cloudTarget || (elTgt ? elTgt.value : 'aws-sg-nacl'),
+          title: `${res.meta?.sourceVendor || 'config'} → ${res.meta?.cloudTarget || 'cloud'}`,
+          stats: res.stats || {},
+          masked_output: res.output || '',
+        }),
+      }).catch(() => {});
       elResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       setStatus(err.message, 'callout-err');

@@ -1,5 +1,6 @@
-# migrate.techclick.in — TechClick Firewall Migration Studio (Static SSG on Cloudflare)
+# migrate.techclick.in — TechClick Firewall Migration Studio (Cloudflare Worker + Static Assets)
 name = "migrate-techclick"
+main = "src/worker/index.js"
 compatibility_date = "2026-01-01"
 account_id = "65aa28b5b1d1c233c0ab798f79342c5b"
 
@@ -7,4 +8,21 @@ routes = [{ pattern = "migrate.techclick.in", custom_domain = true }]
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "AUTH_SESSIONS"
+id = "57c168faf9494da68c12a3d2afc9540a"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "auth-techclick"
+database_id = "771f69df-7833-420e-8dd4-8880815271e1"
+
+[ai]
+binding = "AI"
+
+[triggers]
+crons = ["0 2 * * *"]
