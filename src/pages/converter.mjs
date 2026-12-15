@@ -15,24 +15,28 @@ export function buildConverterPage() {
   };
 
   const bodyHtml = `
-  <section class="section" style="padding-top:28px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Home</a><span>/</span><span>Firewall Config Converter</span>
       </nav>
 
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;">
         <div>
           <span class="eyebrow">100% Browser-Side Web Worker</span>
           <h1>Firewall Configuration Converter</h1>
-          <p class="lead" style="margin-bottom:8px;">Parse 9 firewall vendors into a neutral model, map interfaces/zones, mask secrets automatically, and generate ready-to-review target configs + 7-phase runbook.</p>
+          <div class="answer-first" style="margin-bottom:0;"><strong>Answer-First Summary:</strong> Parse 9 firewall vendors (Cisco ASA/FTD, Check Point, FortiGate, Palo Alto, Juniper SRX, Sophos XG, pfSense/OPNsense, Cisco IOS, iptables/nftables) into a neutral model, map interfaces/zones, mask secrets automatically, and generate ready-to-review target configs + 7-phase runbook — 100% locally in your browser.</div>
         </div>
         <div class="btn-row">
           <button id="cv-clear-btn" type="button" class="btn btn-danger">Clear all &amp; wipe memory</button>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="callout callout-ok" role="status">
+  <section class="section">
+    <div class="wrap">
+      <div class="callout callout-ok" role="status" style="margin-top:0;">
         <strong>Privacy Guarantee:</strong> ${esc(SITE.privacyBanner)} All parsing, secret redaction, and PDF creation run locally in a Web Worker. Zero server uploads, zero localStorage, zero third-party scripts.
       </div>
 

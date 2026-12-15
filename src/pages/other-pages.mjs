@@ -5,15 +5,19 @@ import { renderPage, esc, breadcrumbJsonLd } from '../components/layout.mjs';
 
 export function buildExpertMigrationPage() {
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Expert-Assisted Migration</span></nav>
-      <div class="section-head">
+      <div class="section-head" style="margin-bottom:0;">
         <span class="eyebrow">L3 Remote Engineering Desk</span>
         <h1>Expert-Assisted Firewall Migration Services</h1>
-        <p class="lead">Use our free browser converter for an instant draft, then hand off config review, lab validation, HA staging, and zero-surprise cutover to TechClick’s practising L3 network security engineers.</p>
+        <p class="lead" style="margin-bottom:0;">Use our free browser converter for an instant draft, then hand off config review, lab validation, HA staging, and zero-surprise cutover to TechClick’s practising L3 network security engineers.</p>
       </div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="wrap">
       <div class="grid-4" style="margin-bottom:32px;">
         <div class="card">
           <span class="chip chip-accent" style="margin-bottom:8px;">Package 1</span>
@@ -136,15 +140,19 @@ export function buildSupportedFeaturesPage() {
   const chip = (v) => `<span class="chip ${v === 'Full' ? 'chip-ok' : v === 'Partial' ? 'chip-warn' : 'chip-err'}">${v}</span>`;
 
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Supported Features</span></nav>
-      <div class="section-head">
+      <div class="section-head" style="margin-bottom:0;">
         <span class="eyebrow">9 Sources &times; 7 Targets = 63 Conversion Paths</span>
         <h1>Supported Firewall Matrix &amp; Feature Coverage</h1>
-        <p class="lead">Transparent breakdown of what converts automatically (Full), what converts with lab verification notes (Partial), and what is flagged in the Manual Action report (Manual).</p>
+        <p class="lead" style="margin-bottom:0;">Transparent breakdown of what converts automatically (Full), what converts with lab verification notes (Partial), and what is flagged in the Manual Action report (Manual).</p>
       </div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="wrap">
       <h2>Source &times; Target Conversion Matrix</h2>
       <div class="table-wrap" style="margin-bottom:32px;">
         <table>
@@ -211,15 +219,19 @@ export function buildSupportedFeaturesPage() {
 
 export function buildPrivacyPage() {
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Privacy &amp; Browser-Only Security</span></nav>
-      <div class="section-head">
+      <div class="section-head" style="margin-bottom:0;">
         <span class="eyebrow">Security Architecture</span>
         <h1>Your Configuration Never Leaves Your Device</h1>
-        <p class="lead">Firewall configurations are crown-jewel security assets. TechClick Firewall Migration Studio is architected from day one so zero bytes of your configuration ever touch a server.</p>
+        <p class="lead" style="margin-bottom:0;">Firewall configurations are crown-jewel security assets. TechClick Firewall Migration Studio is architected from day one so zero bytes of your configuration ever touch a server.</p>
       </div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="wrap">
       <div class="grid-2" style="margin-bottom:24px;">
         <div class="card">
           <h3>100% Browser Web Worker Execution</h3>
@@ -263,15 +275,19 @@ export function buildPrivacyPage() {
 
 export function buildBlogIndexPage() {
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Blog</span></nav>
-      <div class="section-head">
+      <div class="section-head" style="margin-bottom:0;">
         <span class="eyebrow">Firewall Migration Engineering</span>
         <h1>Firewall Migration Blog</h1>
-        <p class="lead">Practical guides on rule cleanup, vendor terminology, NAT migration traps, and safe rollback planning.</p>
+        <p class="lead" style="margin-bottom:0;">Practical guides on rule cleanup, vendor terminology, NAT migration traps, and safe rollback planning.</p>
       </div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="wrap">
       <div class="grid-3">
         ${BLOG_POSTS.map(
           (post) => `<article class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
@@ -315,14 +331,19 @@ export function buildBlogPostPage(post) {
   };
 
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap" style="max-width:860px;">
       <nav class="breadcrumbs">
         <a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><span>${esc(post.title)}</span>
       </nav>
       <span class="chip chip-accent" style="margin-bottom:10px;">${esc(post.category)} · ${esc(post.readTime)}</span>
       <h1>${esc(post.title)}</h1>
-      <p class="lead">${esc(post.summary)}</p>
+      <p class="lead" style="margin-bottom:0;">${esc(post.summary)}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="max-width:860px;">
 
       ${post.sections
         .map(

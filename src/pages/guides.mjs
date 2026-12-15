@@ -86,7 +86,7 @@ export function buildGuideDetailPage(guide) {
   const related = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
 
   const bodyHtml = `
-  <section class="section" style="padding-top:32px;">
+  <section class="section inner-hero-bg" style="padding:32px 0;">
     <div class="wrap">
       <nav class="breadcrumbs">
         <a href="/">Home</a><span>/</span><a href="/guides/">Migration Guides</a><span>/</span><span>${esc(guide.title)}</span>
@@ -94,15 +94,19 @@ export function buildGuideDetailPage(guide) {
 
       <span class="eyebrow">${esc(guide.srcName)} &rarr; ${esc(guide.tgtName)}</span>
       <h1>${esc(guide.title)}</h1>
-      <div class="callout callout-ok">
+      <div class="answer-first">
         <strong>Answer-First Summary:</strong> ${esc(guide.summary)}
       </div>
 
-      <div class="btn-row" style="margin:18px 0 28px;">
+      <div class="btn-row" style="margin:14px 0 0;">
         <a class="btn btn-primary" href="${esc(guide.converterPath || `/converter/?source=${guide.srcId}&target=${guide.tgtId}`)}">Try the Converter (${esc(guide.srcName)} &rarr; ${esc(guide.tgtName)})</a>
         <a class="btn btn-secondary" href="/guides-pdf/${esc(guide.slug)}-checklist.pdf" download>Download Free Checklist PDF</a>
       </div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="wrap">
       <h2>Source &rarr; Target Concept Map Infographic</h2>
       <div style="margin-bottom:28px;">
         ${buildConceptMapSvg(guide)}

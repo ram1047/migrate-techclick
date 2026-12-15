@@ -74,8 +74,8 @@ export function renderPage({
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/design-system.css">
-  <script src="/assets/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261215">
+  <script src="/assets/theme-init.js?v=20261215"></script>
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n  ')}
 </head>
 <body>
